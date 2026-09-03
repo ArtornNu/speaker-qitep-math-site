@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สื่อการเรียนรู้แบบมีปฏิสัมพันธ์: การลบโดยใช้กลยุทธ์ Make 10</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap');
+
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-main: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --highlight: #fef08a;
+            --highlight-border: #eab308;
+            --box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header Navigation */
+        header {
+            background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.3rem;
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Presentation Cards */
+        .slide-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Slide Control Bar */
+        .slide-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            background: #f8fafc;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: #f4f3ff;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        /* Slide Items (Section 1 & 2) */
+        .number-display-container {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+
+        .num-box {
+            width: 100px;
+            height: 100px;
+            background-color: #f8fafc;
+            border: 3px solid #cbd5e1;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            color: #1e293b;
+        }
+
+        .num-box:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+            background-color: #f1f5f9;
+        }
+
+        .num-box.selected {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .num-box.highlight-pair {
+            background-color: #fef08a !important;
+            border-color: #eab308 !important;
+            color: #854d0e !important;
+            box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.3) !important;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        .result-panel {
+            background-color: #f8fafc;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            border: 2px dashed #cbd5e1;
+            margin-top: 2rem;
+            min-height: 90px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .result-panel.show {
+            border-style: solid;
+            border-color: var(--success);
+            background-color: #ecfdf5;
+            color: #065f46;
+        }
+
+        /* Section 3: Decompose Diagram Interactive */
+        .worksheet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 2rem;
+        }
+
+        .item-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .item-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .item-badge {
+            background-color: #e0e7ff;
+            color: var(--primary);
+            font-weight: 800;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 1.1rem;
+        }
+
+        .equation-main {
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+            color: #0f172a;
+        }
+
+        /* Decompose Tree Diagram SVG/CSS */
+        .decompose-tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 1rem 0 1.5rem 0;
+            position: relative;
+        }
+
+        .subtrahend-node {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #e11d48;
+            background: #ffe4e6;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            border: 2px solid #fda4af;
+        }
+
+        .tree-branches {
+            width: 140px;
+            height: 35px;
+            position: relative;
+        }
+
+        .tree-branches svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .branch-nodes {
+            display: flex;
+            justify-content: space-between;
+            width: 180px;
+        }
+
+        .input-box {
+            width: 65px;
+            height: 55px;
+            border: 2px solid #94a3b8;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #0f172a;
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        .input-box.correct {
+            border-color: var(--success);
+            background-color: #ecfdf5;
+            color: #047857;
+        }
+
+        .input-box.highlight-ten {
+            background-color: #fef08a;
+            border-color: #eab308;
+            color: #854d0e;
+        }
+
+        .step-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background-color: #f8fafc;
+            border-radius: 12px;
+        }
+
+        .step-row span {
+            display: inline-block;
+        }
+
+        .step-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.2rem;
+            justify-content: flex-end;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.9rem;
+            border-radius: 6px;
+        }
+
+        /* Progress Indicator */
+        .progress-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Helper Badge */
+        .badge-hint {
+            background-color: #fef3c7;
+            color: #92400e;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* Canvas Overlay for Pen Tool */
+        #drawingCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 999;
+            pointer-events: none; /* Off by default */
+            cursor: crosshair;
+        }
+
+        #drawingCanvas.active {
+            pointer-events: auto; /* Active when Pen is enabled */
+        }
+
+        /* Floating Pen Toolbar */
+        .pen-toolbar {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 18px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .pen-toolbar .tool-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .pen-toolbar .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .pen-toolbar .tool-btn.active {
+            background: #ef4444;
+            color: white;
+        }
+
+        .pen-toolbar .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pen-toolbar input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .pen-toolbar input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .pen-toolbar input[type="color"]::-webkit-color-swatch {
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        @media (max-width: 640px) {
+            .worksheet-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-tabs {
+                width: 100%;
+                justify-content: center;
+            }
+            .header-container {
+                justify-content: center;
+            }
+            .pen-toolbar {
+                bottom: 10px;
+                right: 50%;
+                transform: translateX(50%);
+                padding: 8px 12px;
+                gap: 8px;
+                width: 90%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fullscreen Drawing Canvas -->
+    <canvas id="drawingCanvas"></canvas>
+
+    <!-- Floating Pen Control Bar -->
+    <div class="pen-toolbar" id="penToolbar">
+        <button class="tool-btn" id="penToggleBtn" onclick="togglePen()">
+            <span>✏️</span> <span id="penStatusText">เปิดปากกา (Pen)</span>
+        </button>
+
+        <div class="color-picker-wrapper" title="เลือกสีปากกา">
+            <input type="color" id="penColor" value="#ef4444">
+        </div>
+
+        <button class="tool-btn" onclick="clearCanvas()" title="ล้างรอยเขียนทั้งหมด">
+            <span>🗑️</span> ล้างหน้าจอ
+        </button>
+    </div>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <span>🧮</span>
+                <span>คณิตศาสตร์ Interactive: Make 10 Strategy</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" onclick="switchTab('part1')">1. ทบทวนการบวก Make 10</button>
+                <button class="tab-btn" onclick="switchTab('part2')">2. แบบฝึกหัดการลบได้ 10</button>
+                <button class="tab-btn" onclick="switchTab('part3')">3. กิจกรรม Decompose (16 ข้อ)</button>
+            </nav>
+            <div class="header-actions">
+                <button class="icon-btn" id="fullScreenBtn" onclick="toggleFullScreen()">
+                    <span>⛶</span> <span id="fsText">เต็มจอ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= PART 1 ================= -->
+        <section id="part1" class="tab-content active">
+            <div class="slide-card">
+                <div class="section-title">
+                    <span>1️⃣</span> ทบทวนการบวก โดยการ Make 10 (จับคู่รวมกันให้ได้ 10 หรือ 20)
+                </div>
+                <div class="section-subtitle">
+                    ให้นักเรียนเลือกตัวเลข 2 ตัวที่รวมกันได้ 10 (หรือ 20) จากตัวเลขทั้ง 3 ตัว จากนั้นดูผลรวมทั้งหมด
+                </div>
+
+                <div class="slide-controls">
+                    <button class="btn btn-outline" onclick="prevSlide(1)">◄ ข้อก่อนหน้า</button>
+                    <span class="progress-text" id="p1-progress">ข้อที่ 1 / 5</span>
+                    <button class="btn btn-outline" onclick="nextSlide(1)">ข้อถัดไป ►</button>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <span class="badge-hint">💡 คำชี้แจง: คลิกเลือกเลข 2 ตัวที่รวมกันได้ 10 หรือกด "เฉลย"</span>
+                </div>
+
+                <div class="number-display-container" id="p1-boxes"></div>
+
+                <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn btn-success" onclick="checkPart1()">เฉลย / ตรวจคำตอบ</button>
+                    <button class="btn btn-outline" onclick="resetPart1()">รีเซ็ต</button>
+                </div>
+
+                <div class="result-panel" id="p1-result">
+                    คลิกเลือกตัวเลข 2 ตัว หรือกดปุ่ม "เฉลย"
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PART 2 ================= -->
+        <section id="part2" class="tab-content">
+            <div class="slide-card">
+                <div class="section-title">
+                    <span>2️⃣</span> แบบฝึกหัดการลบ แล้วได้ 10
+                </div>
+                <div class="section-subtitle">
+                    หาคู่ตัวเลขที่เมื่อนำมาลบกันแล้วได้ผลลบเท่ากับ 10 แล้วนำผลลัพธ์นั้นไปลบต่อด้วยตัวเลขโดดที่เหลือ
+                </div>
+
+                <div class="slide-controls">
+                    <button class="btn btn-outline" onclick="prevSlide(2)">◄ ข้อก่อนหน้า</button>
+                    <span class="progress-text" id="p2-progress">ข้อที่ 1 / 5</span>
+                    <button class="btn btn-outline" onclick="nextSlide(2)">ข้อถัดไป ►</button>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <span class="badge-hint">💡 คำชี้แจง: เลือกเลขตัวตั้ง (มากสุด) กับตัวลบที่ลบกันแล้วได้ 10</span>
+                </div>
+
+                <div class="number-display-container" id="p2-boxes"></div>
+
+                <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn btn-success" onclick="checkPart2()">เฉลย / ตรวจคำตอบ</button>
+                    <button class="btn btn-outline" onclick="resetPart2()">รีเซ็ต</button>
+                </div>
+
+                <div class="result-panel" id="p2-result">
+                    คลิกเลือกคู่ตัวเลข หรือกดปุ่ม "เฉลย"
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PART 3 ================= -->
+        <section id="part3" class="tab-content">
+            <div class="slide-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <div class="section-title">
+                            <span>3️⃣</span> กิจกรรม Decompose (แตกตัวเลขลบให้ได้ 10)
+                        </div>
+                        <div class="section-subtitle" style="margin-bottom: 0;">
+                            แปลงโจทย์ทั้ง 16 ข้อจากใบงาน ให้เป็นขั้นตอนการ Decompose ตัวลบเพื่อสร้าง 10
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-success" onclick="solveAllPart3()">เฉลยทั้งหมด</button>
+                        <button class="btn btn-outline" onclick="resetAllPart3()">รีเซ็ตทั้งหมด</button>
+                    </div>
+                </div>
+
+                <div class="worksheet-grid" id="worksheet-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Fullscreen Toggle Logic
+        function toggleFullScreen() {
+            const fsBtn = document.getElementById('fullScreenBtn');
+            const fsText = document.getElementById('fsText');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert(`ไม่สามารถเปิดโหมดเต็มจอได้: ${err.message}`);
+                });
+                fsText.innerText = 'ออกจากเต็มจอ';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+                fsText.innerText = 'เต็มจอ';
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const fsText = document.getElementById('fsText');
+            if (!document.fullscreenElement) {
+                fsText.innerText = 'เต็มจอ';
+            } else {
+                fsText.innerText = 'ออกจากเต็มจอ';
+            }
+            resizeCanvas();
+        });
+
+        // Drawing Canvas (Pen Tool) Logic
+        const canvas = document.getElementById('drawingCanvas');
+        const ctx = canvas.getContext('2d');
+        let isPenActive = false;
+        let isDrawing = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function togglePen() {
+            isPenActive = !isPenActive;
+            const btn = document.getElementById('penToggleBtn');
+            const statusText = document.getElementById('penStatusText');
+
+            if (isPenActive) {
+                canvas.classList.add('active');
+                btn.classList.add('active');
+                statusText.innerText = 'ปิดปากกา (Pen ON)';
+            } else {
+                canvas.classList.remove('active');
+                btn.classList.remove('active');
+                statusText.innerText = 'เปิดปากกา (Pen)';
+            }
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function startDrawing(e) {
+            if (!isPenActive) return;
+            isDrawing = true;
+            draw(e);
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!isDrawing || !isPenActive) return;
+            
+            const color = document.getElementById('penColor').value;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = color;
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            ctx.lineTo(clientX, clientY);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(clientX, clientY);
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mousemove', draw);
+
+        // Touch Events for Mobile / Tablet
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchend', stopDrawing);
+        canvas.addEventListener('touchmove', draw);
+
+        // Tab Navigation
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        /* ================= PART 1 DATA & LOGIC ================= */
+        const part1Data = [
+            { nums: [7, 3, 5], pairIndices: [0, 1], tenVal: 10, remaining: 5, total: 15 },
+            { nums: [4, 8, 6], pairIndices: [0, 2], tenVal: 10, remaining: 8, total: 18 },
+            { nums: [2, 9, 8], pairIndices: [0, 2], tenVal: 10, remaining: 9, total: 19 },
+            { nums: [15, 5, 4], pairIndices: [0, 1], tenVal: 20, remaining: 4, total: 24 },
+            { nums: [1, 6, 9], pairIndices: [0, 2], tenVal: 10, remaining: 6, total: 16 }
+        ];
+
+        let p1Current = 0;
+        let p1Selected = [];
+
+        function renderPart1() {
+            const data = part1Data[p1Current];
+            document.getElementById('p1-progress').innerText = `ข้อที่ ${p1Current + 1} / ${part1Data.length}`;
+            const container = document.getElementById('p1-boxes');
+            container.innerHTML = '';
+            p1Selected = [];
+
+            data.nums.forEach((num, index) => {
+                const box = document.createElement('div');
+                box.className = 'num-box';
+                box.innerText = num;
+                box.onclick = () => toggleSelectPart1(index, box);
+                container.appendChild(box);
+            });
+
+            const res = document.getElementById('p1-result');
+            res.className = 'result-panel';
+            res.innerHTML = 'คลิกเลือกตัวเลข 2 ตัวที่รวมกันได้ 10 (หรือ 20)';
+        }
+
+        function toggleSelectPart1(index, element) {
+            if (element.classList.contains('highlight-pair')) return;
+
+            if (p1Selected.includes(index)) {
+                p1Selected = p1Selected.filter(i => i !== index);
+                element.classList.remove('selected');
+            } else {
+                if (p1Selected.length < 2) {
+                    p1Selected.push(index);
+                    element.classList.add('selected');
+                }
+            }
+        }
+
+        function checkPart1() {
+            const data = part1Data[p1Current];
+            const boxes = document.querySelectorAll('#p1-boxes .num-box');
+
+            boxes.forEach((box, idx) => {
+                box.classList.remove('selected');
+                if (data.pairIndices.includes(idx)) {
+                    box.classList.add('highlight-pair');
+                } else {
+                    box.classList.remove('highlight-pair');
+                }
+            });
+
+            const pairNums = data.pairIndices.map(i => data.nums[i]);
+            const res = document.getElementById('p1-result');
+            res.className = 'result-panel show';
+            res.innerHTML = `
+                <div>✨ เฉลย: คู่ที่รวมกันได้ ${data.tenVal} คือ <mark style="background-color: #fef08a; padding: 2px 8px; border-radius: 4px;">${pairNums[0]} + ${pairNums[1]} = ${data.tenVal}</mark></div>
+                <div style="font-size: 1.1rem; color: #047857; margin-top: 4px;">ผลรวมทั้งหมด: ${data.tenVal} + ${data.remaining} = <strong>${data.total}</strong></div>
+            `;
+        }
+
+        function resetPart1() {
+            renderPart1();
+        }
+
+        /* ================= PART 2 DATA & LOGIC ================= */
+        const part2Data = [
+            { nums: [16, 6, 2], subIndices: [0, 1], resultTen: 10, singleDigit: 2, finalResult: 8 },
+            { nums: [15, 3, 5], subIndices: [0, 2], resultTen: 10, singleDigit: 3, finalResult: 7 },
+            { nums: [18, 8, 4], subIndices: [0, 1], resultTen: 10, singleDigit: 4, finalResult: 6 },
+            { nums: [13, 5, 3], subIndices: [0, 2], resultTen: 10, singleDigit: 5, finalResult: 5 },
+            { nums: [17, 7, 1], subIndices: [0, 1], resultTen: 10, singleDigit: 1, finalResult: 9 }
+        ];
+
+        let p2Current = 0;
+        let p2Selected = [];
+
+        function renderPart2() {
+            const data = part2Data[p2Current];
+            document.getElementById('p2-progress').innerText = `ข้อที่ ${p2Current + 1} / ${part2Data.length}`;
+            const container = document.getElementById('p2-boxes');
+            container.innerHTML = '';
+            p2Selected = [];
+
+            data.nums.forEach((num, index) => {
+                const box = document.createElement('div');
+                box.className = 'num-box';
+                box.innerText = num;
+                box.onclick = () => toggleSelectPart2(index, box);
+                container.appendChild(box);
+            });
+
+            const res = document.getElementById('p2-result');
+            res.className = 'result-panel';
+            res.innerHTML = 'คลิกเลือกคู่ตัวเลขที่ลบกันแล้วได้ 10 (ตัวตั้ง - ตัวลบ)';
+        }
+
+        function toggleSelectPart2(index, element) {
+            if (element.classList.contains('highlight-pair')) return;
+
+            if (p2Selected.includes(index)) {
+                p2Selected = p2Selected.filter(i => i !== index);
+                element.classList.remove('selected');
+            } else {
+                if (p2Selected.length < 2) {
+                    p2Selected.push(index);
+                    element.classList.add('selected');
+                }
+            }
+        }
+
+        function checkPart2() {
+            const data = part2Data[p2Current];
+            const boxes = document.querySelectorAll('#p2-boxes .num-box');
+
+            boxes.forEach((box, idx) => {
+                box.classList.remove('selected');
+                if (data.subIndices.includes(idx)) {
+                    box.classList.add('highlight-pair');
+                } else {
+                    box.classList.remove('highlight-pair');
+                }
+            });
+
+            const subNums = data.subIndices.map(i => data.nums[i]);
+            const maxNum = Math.max(...subNums);
+            const minNum = Math.min(...subNums);
+
+            const res = document.getElementById('p2-result');
+            res.className = 'result-panel show';
+            res.innerHTML = `
+                <div>✨ เฉลย: คู่ที่ลบกันแล้วได้ 10 คือ <mark style="background-color: #fef08a; padding: 2px 8px; border-radius: 4px;">${maxNum} - ${minNum} = 10</mark></div>
+                <div style="font-size: 1.1rem; color: #047857; margin-top: 4px;">นำ 10 ไปลบตัวเลขโดดที่เหลือ: 10 - ${data.singleDigit} = <strong>${data.finalResult}</strong></div>
+            `;
+        }
+
+        function resetPart2() {
+            renderPart2();
+        }
+
+        function prevSlide(part) {
+            if (part === 1) {
+                p1Current = (p1Current - 1 + part1Data.length) % part1Data.length;
+                renderPart1();
+            } else {
+                p2Current = (p2Current - 1 + part2Data.length) % part2Data.length;
+                renderPart2();
+            }
+        }
+
+        function nextSlide(part) {
+            if (part === 1) {
+                p1Current = (p1Current + 1) % part1Data.length;
+                renderPart1();
+            } else {
+                p2Current = (p2Current + 1) % part2Data.length;
+                renderPart2();
+            }
+        }
+
+        /* ================= PART 3 DATA & WORKSHEET ================= */
+        const worksheetItems = [
+            { id: 1, minuend: 16, subtrahend: 8, d1: 6, d2: 2, final: 8 },
+            { id: 2, minuend: 13, subtrahend: 6, d1: 3, d2: 3, final: 7 },
+            { id: 3, minuend: 19, subtrahend: 11, d1: 9, d2: 2, final: 8 },
+            { id: 4, minuend: 12, subtrahend: 7, d1: 2, d2: 5, final: 5 },
+            { id: 5, minuend: 11, subtrahend: 5, d1: 1, d2: 4, final: 6 },
+            { id: 6, minuend: 14, subtrahend: 7, d1: 4, d2: 3, final: 7 },
+            { id: 7, minuend: 15, subtrahend: 6, d1: 5, d2: 1, final: 9 },
+            { id: 8, minuend: 18, subtrahend: 9, d1: 8, d2: 1, final: 9 },
+            { id: 9, minuend: 15, subtrahend: 7, d1: 5, d2: 2, final: 8 },
+            { id: 10, minuend: 16, subtrahend: 9, d1: 6, d2: 3, final: 7 },
+            { id: 11, minuend: 17, subtrahend: 8, d1: 7, d2: 1, final: 9 },
+            { id: 12, minuend: 18, subtrahend: 8, d1: 8, d2: 0, final: 10 },
+            { id: 13, minuend: 11, subtrahend: 6, d1: 1, d2: 5, final: 5 },
+            { id: 14, minuend: 12, subtrahend: 5, d1: 2, d2: 3, final: 7 },
+            { id: 15, minuend: 19, subtrahend: 10, d1: 9, d2: 1, final: 9 },
+            { id: 16, minuend: 17, subtrahend: 9, d1: 7, d2: 2, final: 8 }
+        ];
+
+        function renderPart3() {
+            const grid = document.getElementById('worksheet-grid');
+            grid.innerHTML = '';
+
+            worksheetItems.forEach((item, index) => {
+                const sheetNum = index < 8 ? 1 : 2;
+                const itemNum = (index % 8) + 1;
+
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.id = `card-${item.id}`;
+
+                card.innerHTML = `
+                    <div class="item-header">
+                        <span class="item-badge">ข้อที่ ${item.id} (แผ่นที่ ${sheetNum} ข้อ ${itemNum})</span>
+                        <span style="font-size: 0.9rem; color: var(--text-muted);">Decompose Strategy</span>
+                    </div>
+
+                    <div class="equation-main">
+                        ${item.minuend} - ${item.subtrahend} = <span id="ans-main-${item.id}">?</span>
+                    </div>
+
+                    <div class="decompose-tree">
+                        <div class="subtrahend-node">${item.subtrahend}</div>
+                        <div class="tree-branches">
+                            <svg viewBox="0 0 140 35">
+                                <line x1="70" y1="0" x2="25" y2="30" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3,3" />
+                                <line x1="70" y1="0" x2="115" y2="30" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3,3" />
+                            </svg>
+                        </div>
+                        <div class="branch-nodes">
+                            <input type="number" class="input-box" id="in-d1-${item.id}" placeholder="?" oninput="checkAuto(${item.id})">
+                            <input type="number" class="input-box" id="in-d2-${item.id}" placeholder="?" oninput="checkAuto(${item.id})">
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <span class="input-box highlight-ten" style="display: flex; align-items: center; justify-content: center;">10</span>
+                        <span>-</span>
+                        <input type="number" class="input-box" id="in-step2-${item.id}" placeholder="?" oninput="checkAuto(${item.id})">
+                        <span>=</span>
+                        <input type="number" class="input-box" id="in-final-${item.id}" placeholder="?" oninput="checkAuto(${item.id})">
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn btn-sm btn-success" onclick="solveItem(${item.id})">เฉลยข้อนี้</button>
+                        <button class="btn btn-sm btn-outline" onclick="resetItem(${item.id})">รีเซ็ต</button>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function checkAuto(id) {
+            const item = worksheetItems.find(i => i.id === id);
+            const inD1 = document.getElementById(`in-d1-${id}`);
+            const inD2 = document.getElementById(`in-d2-${id}`);
+            const inStep2 = document.getElementById(`in-step2-${id}`);
+            const inFinal = document.getElementById(`in-final-${id}`);
+
+            if (parseInt(inD1.value) === item.d1) inD1.classList.add('correct');
+            else inD1.classList.remove('correct');
+
+            if (parseInt(inD2.value) === item.d2) inD2.classList.add('correct');
+            else inD2.classList.remove('correct');
+
+            if (parseInt(inStep2.value) === item.d2) inStep2.classList.add('correct');
+            else inStep2.classList.remove('correct');
+
+            if (parseInt(inFinal.value) === item.final) {
+                inFinal.classList.add('correct');
+                document.getElementById(`ans-main-${id}`).innerText = item.final;
+                document.getElementById(`ans-main-${id}`).style.color = '#059669';
+            } else {
+                inFinal.classList.remove('correct');
+            }
+        }
+
+        function solveItem(id) {
+            const item = worksheetItems.find(i => i.id === id);
+            
+            const inD1 = document.getElementById(`in-d1-${id}`);
+            const inD2 = document.getElementById(`in-d2-${id}`);
+            const inStep2 = document.getElementById(`in-step2-${id}`);
+            const inFinal = document.getElementById(`in-final-${id}`);
+
+            inD1.value = item.d1;
+            inD2.value = item.d2;
+            inStep2.value = item.d2;
+            inFinal.value = item.final;
+
+            [inD1, inD2, inStep2, inFinal].forEach(el => el.classList.add('correct'));
+            document.getElementById(`ans-main-${id}`).innerText = item.final;
+            document.getElementById(`ans-main-${id}`).style.color = '#059669';
+        }
+
+        function resetItem(id) {
+            const inD1 = document.getElementById(`in-d1-${id}`);
+            const inD2 = document.getElementById(`in-d2-${id}`);
+            const inStep2 = document.getElementById(`in-step2-${id}`);
+            const inFinal = document.getElementById(`in-final-${id}`);
+
+            [inD1, inD2, inStep2, inFinal].forEach(el => {
+                el.value = '';
+                el.classList.remove('correct');
+            });
+
+            document.getElementById(`ans-main-${id}`).innerText = '?';
+            document.getElementById(`ans-main-${id}`).style.color = 'inherit';
+        }
+
+        function solveAllPart3() {
+            worksheetItems.forEach(item => solveItem(item.id));
+        }
+
+        function resetAllPart3() {
+            worksheetItems.forEach(item => resetItem(item.id));
+        }
+
+        // Initialize Page
+        window.onload = () => {
+            renderPart1();
+            renderPart2();
+            renderPart3();
+        };
+    </script>
+</body>
+</html>

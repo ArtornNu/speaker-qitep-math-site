@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สื่อการเรียนรู้ Interactive: Make 10 Strategy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --bg-color: #F3F4F6;
+      --card-bg: #FFFFFF;
+      --accent-yellow: #FEF08A;
+      --accent-border: #EAB308;
+      --text-main: #1F2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Sarabun', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Canvas Overlay for Pen Tool */
+    #drawingCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 99;
+      pointer-events: none;
+    }
+    #drawingCanvas.active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* Header & Nav */
+    header {
+      background-color: var(--card-bg);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      background-color: #E5E7EB;
+      color: var(--text-main);
+      font-weight: 600;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-icon {
+      padding: 0.6rem 1rem;
+      border: 1px solid #D1D5DB;
+      background-color: white;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-icon:hover { background-color: #F9FAFB; }
+
+    /* Main Content Area */
+    main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Slide Navigation Layout */
+    .slide-card {
+      background: var(--card-bg);
+      border-radius: 1rem;
+      padding: 2.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 480px;
+      justify-content: space-between;
+    }
+
+    .slide-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      color: #6B7280;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    /* Math Displays */
+    .num-box-container {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .num-card {
+      width: 90px;
+      height: 90px;
+      border: 3px solid #D1D5DB;
+      border-radius: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: white;
+    }
+
+    .num-card.selected {
+      border-color: var(--primary);
+      background-color: #EEF2FF;
+      transform: scale(1.05);
+    }
+
+    .num-card.highlight-10 {
+      background-color: var(--accent-yellow) !important;
+      border-color: var(--accent-border) !important;
+      animation: pulse 0.5s ease-in-out;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .operator {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #4B5563;
+    }
+
+    .result-display {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 1rem;
+      min-height: 3rem;
+    }
+
+    /* Decompose Section Grid */
+    .decompose-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .tree-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tree-diagram {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      height: 180px;
+      margin: 1rem 0;
+    }
+
+    .node {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border: 2px solid #374151;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: white;
+      z-index: 2;
+    }
+
+    .node.make-10-group {
+      border-color: #2563EB;
+      background-color: #DBEAFE;
+    }
+
+    .node.highlight {
+      background-color: var(--accent-yellow);
+      border-color: var(--accent-border);
+    }
+
+    /* SVG Lines for Tree */
+    .tree-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+
+    .btn-secondary {
+      background-color: #9CA3AF;
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Floating Pen Toolbar */
+    .pen-toolbar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .color-picker {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="drawingCanvas"></canvas>
+
+  <header>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab(1)">1. ทบทวน Make 10 (2 ตัว)</button>
+      <button class="tab-btn" onclick="switchTab(2)">2. แบบฝึกหัด Make 10 (3 ตัว)</button>
+      <button class="tab-btn" onclick="switchTab(3)">3. กิจกรรม Decompose</button>
+    </div>
+    <div class="header-controls">
+      <button class="btn-icon" onclick="toggleFullscreen()">🖥️ เต็มจอ (Full Screen)</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: Pair Make 10 -->
+    <div id="tab1" class="tab-content active">
+      <div class="slide-card">
+        <div class="slide-header">
+          <span>ส่วนที่ 1: เลือกคู่ตัวเลขที่รวมกันได้ 10</span>
+          <span id="t1-progress">ข้อ 1 / 5</span>
+        </div>
+        
+        <div class="num-box-container" id="t1-container">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="result-display" id="t1-result"></div>
+
+        <div class="action-btns">
+          <button class="btn-secondary" onclick="prevSlide(1)">ข้อก่อนหน้า</button>
+          <button class="btn-primary" onclick="checkAnswerTab1()">เฉลย / ตรวจสอบ</button>
+          <button class="btn-secondary" onclick="resetSlide(1)">รีเซ็ต</button>
+          <button class="btn-primary" onclick="nextSlide(1)">ข้อถัดไป</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Three Numbers Make 10 -->
+    <div id="tab2" class="tab-content">
+      <div class="slide-card">
+        <div class="slide-header">
+          <span>ส่วนที่ 2: หาคู่ที่รวมกันได้ 10 แล้วหาผลรวมทั้ง 3 ตัว</span>
+          <span id="t2-progress">ข้อ 1 / 10</span>
+        </div>
+
+        <div class="num-box-container" id="t2-container">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="result-display" id="t2-result"></div>
+
+        <div class="action-btns">
+          <button class="btn-secondary" onclick="prevSlide(2)">ข้อก่อนหน้า</button>
+          <button class="btn-primary" onclick="checkAnswerTab2()">เฉลย / ตรวจสอบ</button>
+          <button class="btn-secondary" onclick="resetSlide(2)">รีเซ็ต</button>
+          <button class="btn-primary" onclick="nextSlide(2)">ข้อถัดไป</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Decompose Activity (All Problems from Worksheet) -->
+    <div id="tab3" class="tab-content">
+      <h2 style="margin-bottom: 1.5rem; text-align: center;">ส่วนที่ 3: การกระจายตัวเลขเพื่อทำให้เต็มสิบ (Decompose to Make 10)</h2>
+      <div class="decompose-grid" id="t3-grid">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Toolbar for Pen Tool -->
+  <div class="pen-toolbar">
+    <button id="penToggleBtn" class="btn-icon" onclick="togglePen()">✏️ เปิดปากกา</button>
+    <input type="color" id="penColor" class="color-picker" value="#EF4444">
+    <button class="btn-icon" onclick="clearCanvas()">🗑️ ล้างหน้าจอ</button>
+  </div>
+
+  <script>
+    // --- DATA SETS ---
+    const tab1Data = [
+      { nums: [3, 7], target: [0, 1] },
+      { nums: [6, 4], target: [0, 1] },
+      { nums: [2, 8], target: [0, 1] },
+      { nums: [5, 5], target: [0, 1] },
+      { nums: [1, 9], target: [0, 1] }
+    ];
+
+    // 10 items from Image 2
+    const tab2Data = [
+      { nums: [2, 5, 8], pairIdx: [0, 2], single: 5, total: 15 },
+      { nums: [1, 9, 7], pairIdx: [0, 1], single: 7, total: 17 },
+      { nums: [4, 9, 6], pairIdx: [0, 2], single: 9, total: 19 },
+      { nums: [5, 3, 5], pairIdx: [0, 2], single: 3, total: 13 },
+      { nums: [6, 8, 2], pairIdx: [1, 2], single: 6, total: 16 },
+      { nums: [3, 4, 7], pairIdx: [0, 2], single: 4, total: 14 },
+      { nums: [2, 6, 4], pairIdx: [1, 2], single: 2, total: 12 },
+      { nums: [8, 5, 5], pairIdx: [1, 2], single: 8, total: 18 },
+      { nums: [3, 1, 9], pairIdx: [1, 2], single: 3, total: 13 },
+      { nums: [7, 3, 1], pairIdx: [0, 1], single: 1, total: 11 }
+    ];
+
+    // 6 items from Image 1
+    const tab3Data = [
+      { id: 1, num1: 6, num2: 5, decomp: [4, 1], total: 11 },
+      { id: 2, num1: 7, num2: 9, decomp: [1, 8], total: 16 },
+      { id: 3, num1: 9, num2: 6, decomp: [1, 5], total: 15 },
+      { id: 4, num1: 5, num2: 8, decomp: [5, 3], total: 13 },
+      { id: 5, num1: 8, num2: 4, decomp: [2, 2], total: 12 },
+      { id: 6, num1: 6, num2: 7, decomp: [4, 3], total: 13 }
+    ];
+
+    let t1Current = 0;
+    let t2Current = 0;
+    let selectedIndices = [];
+
+    // --- TAB NAVIGATION ---
+    function switchTab(tabIndex) {
+      document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === tabIndex - 1);
+      });
+      document.querySelectorAll('.tab-content').forEach((content, i) => {
+        content.classList.toggle('active', i === tabIndex - 1);
+      });
+      clearCanvas();
+    }
+
+    // --- TAB 1 LOGIC ---
+    function renderTab1() {
+      const data = tab1Data[t1Current];
+      document.getElementById('t1-progress').innerText = `ข้อ ${t1Current + 1} / ${tab1Data.length}`;
+      const container = document.getElementById('t1-container');
+      container.innerHTML = `
+        <div class="num-card" onclick="toggleSelect(this, 0)">${data.nums[0]}</div>
+        <div class="operator">+</div>
+        <div class="num-card" onclick="toggleSelect(this, 1)">${data.nums[1]}</div>
+      `;
+      document.getElementById('t1-result').innerText = '';
+      selectedIndices = [];
+    }
+
+    function checkAnswerTab1() {
+      const cards = document.querySelectorAll('#t1-container .num-card');
+      cards.forEach(card => card.classList.add('highlight-10'));
+      document.getElementById('t1-result').innerText = `${tab1Data[t1Current].nums[0]} + ${tab1Data[t1Current].nums[1]} = 10`;
+    }
+
+    // --- TAB 2 LOGIC ---
+    function renderTab2() {
+      const data = tab2Data[t2Current];
+      document.getElementById('t2-progress').innerText = `ข้อ ${t2Current + 1} / ${tab2Data.length}`;
+      const container = document.getElementById('t2-container');
+      container.innerHTML = `
+        <div class="num-card" onclick="toggleSelect(this, 0)">${data.nums[0]}</div>
+        <div class="operator">+</div>
+        <div class="num-card" onclick="toggleSelect(this, 1)">${data.nums[1]}</div>
+        <div class="operator">+</div>
+        <div class="num-card" onclick="toggleSelect(this, 2)">${data.nums[2]}</div>
+      `;
+      document.getElementById('t2-result').innerText = '';
+      selectedIndices = [];
+    }
+
+    function toggleSelect(el, idx) {
+      if (el.classList.contains('selected')) {
+        el.classList.remove('selected');
+        selectedIndices = selectedIndices.filter(i => i !== idx);
+      } else {
+        if (selectedIndices.length < 2) {
+          el.classList.add('selected');
+          selectedIndices.push(idx);
+        }
+      }
+    }
+
+    function checkAnswerTab2() {
+      const data = tab2Data[t2Current];
+      const cards = document.querySelectorAll('#t2-container .num-card');
+      
+      cards.forEach(card => card.classList.remove('selected', 'highlight-10'));
+      data.pairIdx.forEach(idx => cards[idx].classList.add('highlight-10'));
+
+      document.getElementById('t2-result').innerHTML = `
+        10 + ${data.single} = <span style="color: #10B981;">${data.total}</span>
+      `;
+    }
+
+    // SLIDE CONTROLS
+    function nextSlide(tab) {
+      if (tab === 1 && t1Current < tab1Data.length - 1) { t1Current++; renderTab1(); }
+      if (tab === 2 && t2Current < tab2Data.length - 1) { t2Current++; renderTab2(); }
+    }
+    function prevSlide(tab) {
+      if (tab === 1 && t1Current > 0) { t1Current--; renderTab1(); }
+      if (tab === 2 && t2Current > 0) { t2Current--; renderTab2(); }
+    }
+    function resetSlide(tab) {
+      if (tab === 1) renderTab1();
+      if (tab === 2) renderTab2();
+    }
+
+    // --- TAB 3 LOGIC (Decompose) ---
+    function renderTab3() {
+      const grid = document.getElementById('t3-grid');
+      grid.innerHTML = '';
+
+      tab3Data.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'tree-card';
+        card.innerHTML = `
+          <h3>ข้อที่ ${item.id}</h3>
+          <div class="tree-diagram">
+            <svg class="tree-svg">
+              <!-- Split lines -->
+              <line x1="190" y1="35" x2="130" y2="125" stroke="#4B5563" stroke-width="3"/>
+              <line x1="210" y1="35" x2="250" y2="125" stroke="#4B5563" stroke-width="3"/>
+              <!-- Loop for 10 -->
+              <ellipse cx="100" cy="80" rx="75" ry="60" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="6" id="loop-${index}" style="opacity: 0.3;"/>
+            </svg>
+            
+            <div class="node make-10-group" style="top: 10px; left: 30px;">${item.num1}</div>
+            <span style="position: absolute; top: 20px; left: 100px; font-size: 1.5rem; font-weight: bold;">+</span>
+            <div class="node" style="top: 10px; left: 175px;">${item.num2}</div>
+            <span style="position: absolute; top: 20px; left: 240px; font-size: 1.5rem; font-weight: bold;">=</span>
+            
+            <!-- Result Box -->
+            <div class="node" id="res-${index}" style="top: 10px; left: 260px; border-color: #10B981;">?</div>
+
+            <!-- Decomposed Nodes -->
+            <div class="node make-10-group" id="d1-${index}" style="top: 110px; left: 105px; font-size: 1.2rem; color: #6B7280;">?</div>
+            <div class="node" id="d2-${index}" style="top: 110px; left: 225px; font-size: 1.2rem; color: #6B7280;">?</div>
+            
+            <span style="position: absolute; top: 125px; left: 20px; font-weight: bold; color: #2563EB;">10</span>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+            <button class="btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.9rem;" onclick="stepDecompose(${index})">1. เฉลย Decompose</button>
+            <button class="btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.9rem; background-color: #10B981;" onclick="stepSolve(${index})">2. เฉลยคำตอบ</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function stepDecompose(idx) {
+      const data = tab3Data[idx];
+      const d1 = document.getElementById(`d1-${idx}`);
+      const d2 = document.getElementById(`d2-${idx}`);
+      const loop = document.getElementById(`loop-${idx}`);
+
+      d1.innerText = data.decomp[0];
+      d1.style.color = "#1F2937";
+      d1.classList.add("highlight");
+
+      d2.innerText = data.decomp[1];
+      d2.style.color = "#1F2937";
+
+      loop.style.opacity = "1";
+    }
+
+    function stepSolve(idx) {
+      stepDecompose(idx);
+      const data = tab3Data[idx];
+      const res = document.getElementById(`res-${idx}`);
+      res.innerText = data.total;
+      res.classList.add("highlight");
+    }
+
+    // --- FULLSCREEN LOGIC ---
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // --- CANVAS PEN TOOL LOGIC ---
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let penActive = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function togglePen() {
+      penActive = !penActive;
+      const btn = document.getElementById('penToggleBtn');
+      if (penActive) {
+        canvas.classList.add('active');
+        btn.style.backgroundColor = '#EF4444';
+        btn.style.color = 'white';
+        btn.innerText = '🛑 ปิดปากกา';
+      } else {
+        canvas.classList.remove('active');
+        btn.style.backgroundColor = 'white';
+        btn.style.color = 'var(--text-main)';
+        btn.innerText = '✏️ เปิดปากกา';
+      }
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Mouse & Touch Events
+    function startDrawing(e) {
+      if (!penActive) return;
+      isDrawing = true;
+      ctx.beginPath();
+      const x = e.clientX || e.touches[0].clientX;
+      const y = e.clientY || e.touches[0].clientY;
+      ctx.moveTo(x, y);
+    }
+
+    function draw(e) {
+      if (!isDrawing || !penActive) return;
+      const x = e.clientX || e.touches[0].clientX;
+      const y = e.clientY || e.touches[0].clientY;
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = document.getElementById('penColor').value;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    function stopDrawing() {
+      isDrawing = false;
+    }
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+
+    canvas.addEventListener('touchstart', startDrawing);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', stopDrawing);
+
+    // INITIALIZATION
+    renderTab1();
+    renderTab2();
+    renderTab3();
+  </script>
+</body>
+</html>

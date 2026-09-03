@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สไลด์การสอนคณิตศาสตร์: ความสัมพันธ์เชิงปริมาณ (ฝึกฝนขั้นสูงสุด 4 รอบ)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-light: #EEF2FF;
+      --whole-bg: #2563EB;
+      --part1-bg: #059669;
+      --part2-bg: #DB2777;
+      --bg-color: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Sarabun', 'Fredoka', sans-serif; }
+
+    body {
+      background-color: #0F172A;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #pen-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 500;
+      pointer-events: none;
+      cursor: crosshair;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 15px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 600;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 10px 20px;
+      border-radius: 50px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-tool {
+      background: #F1F5F9;
+      border: 2px solid #E2E8F0;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-tool:hover { background: #E2E8F0; }
+    .btn-tool.active { background: #EF4444; color: white; border-color: #DC2626; }
+
+    .color-picker {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid white;
+      box-shadow: 0 0 0 2px #CBD5E1;
+    }
+    .color-picker.selected { transform: scale(1.2); box-shadow: 0 0 0 3px var(--primary); }
+
+    .slide-wrapper {
+      width: 92vw;
+      max-width: 1180px;
+      height: 83vh;
+      max-height: 740px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      position: relative;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 25px 30px;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .slide.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .concept-banner {
+      background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+      border-left: 6px solid var(--primary);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: #312E81;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .selector-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-select {
+      background: #F1F5F9;
+      border: 2px solid #CBD5E1;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-select.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .diagram-container {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+      margin: 5px 0;
+    }
+
+    .number-bond-box {
+      width: 220px;
+      height: 180px;
+      position: relative;
+    }
+    .nb-svg { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+    .nb-node {
+      position: absolute;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      color: white;
+      font-weight: 700;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+    }
+    .nb-whole { background: var(--whole-bg); top: 10px; left: 82px; }
+    .nb-part1 { background: var(--part1-bg); bottom: 10px; left: 10px; }
+    .nb-part2 { background: var(--part2-bg); bottom: 10px; right: 10px; }
+
+    .bar-model-box {
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #F8FAFC;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px solid #E2E8F0;
+    }
+    .bar-row {
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+    }
+    .bar-whole { background: var(--whole-bg); width: 100%; }
+    .bar-parts-group { display: flex; gap: 6px; width: 100%; }
+    .bar-part1 { background: var(--part1-bg); transition: all 0.3s; }
+    .bar-part2 { background: var(--part2-bg); transition: all 0.3s; }
+
+    .symbolic-box {
+      background: #F1F5F9;
+      padding: 14px 18px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: 2px dashed #CBD5E1;
+    }
+    .eq-line { display: flex; align-items: center; gap: 8px; }
+
+    .drag-area {
+      display: flex;
+      gap: 12px;
+      background: #F8FAFC;
+      padding: 10px;
+      border-radius: 16px;
+      border: 2px dashed #CBD5E1;
+      justify-content: space-around;
+    }
+    .drop-zone {
+      min-width: 180px;
+      min-height: 80px;
+      background: white;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-content: flex-start;
+      transition: background 0.2s;
+    }
+    .drop-zone.drag-over { background: #EEF2FF; border-color: var(--primary); }
+    .draggable-item {
+      font-size: 1.6rem;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.1s;
+    }
+    .draggable-item:active { cursor: grabbing; transform: scale(1.2); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 8px 22px;
+      border-radius: 50px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 600;
+    }
+
+    .btn-nav {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-nav:hover { background: #4338CA; }
+    .btn-nav:disabled { background: #94A3B8; cursor: not-allowed; }
+
+    .slide-number { font-weight: 700; color: #475569; }
+
+    .math-input {
+      width: 48px; height: 38px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      outline: none;
+    }
+    .math-input.correct { border-color: #10B981; background: #ECFDF5; color: #047857; }
+    .math-input.incorrect { border-color: #EF4444; background: #FEF2F2; color: #B91C1C; }
+
+    .btn-check {
+      background: #10B981; color: white; border: none; padding: 8px 18px;
+      border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .btn-check:hover { background: #059669; }
+
+    .quiz-opt {
+      background: #F1F5F9; border: 2px solid #E2E8F0; padding: 10px 16px;
+      border-radius: 12px; font-weight: 700; cursor: pointer; text-align: left;
+      transition: all 0.2s; font-size: 1rem;
+    }
+    .quiz-opt:hover { background: #E2E8F0; }
+    .quiz-opt.correct { background: #D1FAE5; border-color: #10B981; color: #065F46; }
+    .quiz-opt.wrong { background: #FEE2E2; border-color: #EF4444; color: #991B1B; }
+  </style>
+</head>
+<body>
+
+  <canvas id="pen-canvas"></canvas>
+
+  <div class="top-bar">
+    <div class="brand-title">
+      <i class="fa-solid fa-graduation-cap"></i>
+      <span>คณิตศาสตร์: ความสัมพันธ์การบวกและการลบ (ฝึกทำซ้ำ 4 รอบ)</span>
+    </div>
+    <div class="tool-group">
+      <button class="btn-tool" id="pen-btn" onclick="togglePen()">
+        <i class="fa-solid fa-pen"></i> <span id="pen-status">เปิดปากกา</span>
+      </button>
+      <div class="color-picker selected" style="background:#2563EB;" onclick="setPenColor('#2563EB', this)"></div>
+      <div class="color-picker" style="background:#EF4444;" onclick="setPenColor('#EF4444', this)"></div>
+      <div class="color-picker" style="background:#10B981;" onclick="setPenColor('#10B981', this)"></div>
+      <button class="btn-tool" onclick="clearPen()"><i class="fa-solid fa-trash"></i> ลบเส้น</button>
+      <button class="btn-tool" onclick="toggleFullscreen()"><i class="fa-solid fa-expand"></i> เต็มจอ</button>
+    </div>
+  </div>
+
+  <div class="slide-wrapper">
+
+    <!-- SLIDE 1: Intro Concept -->
+    <div class="slide active" id="slide-1">
+      <h2 style="color:#1E293B; font-size: 1.6rem;"><i class="fa-solid fa-compass"></i> หลักการสำคัญ: ความสัมพันธ์เชิงปริมาณ</h2>
+      
+      <div class="concept-banner">
+        <i class="fa-solid fa-lightbulb fa-xl"></i>
+        <div>
+          <b>หัวใจสำคัญ:</b> มองเห็นภาพรวมว่าตัวเลขใดคือ <u style="color:var(--whole-bg)">ส่วนทั้งหมด (Whole)</u> และตัวเลขใดคือ <u style="color:var(--part1-bg)">ส่วนย่อย (Parts)</u>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 10px 0;">
+        <div style="background:#ECFDF5; padding: 16px; border-radius: 18px; border: 2px solid #A7F3D0;">
+          <h3 style="color:#047857; margin-bottom: 8px;"><i class="fa-solid fa-plus-circle"></i> การบวก (Addition)</h3>
+          <p style="font-size: 1rem; line-height: 1.5; color:#064E3B;">
+            • นำส่วนย่อยมารวมกัน: <b style="color:var(--part1-bg)">ส่วนย่อย</b> + <b style="color:var(--part2-bg)">ส่วนย่อย</b> = <b style="color:var(--whole-bg)">ส่วนทั้งหมด</b><br>
+            • <span style="background:#FEF3C7; padding:2px 6px; border-radius:6px; color:#92400E;">ผลรวม (Whole) จะมีขนาดใหญ่ที่สุดเสมอ!</span>
+          </p>
+        </div>
+
+        <div style="background:#FEF2F2; padding: 16px; border-radius: 18px; border: 2px solid #FECACA;">
+          <h3 style="color:#B91C1C; margin-bottom: 8px;"><i class="fa-solid fa-minus-circle"></i> การลบ (Subtraction)</h3>
+          <p style="font-size: 1rem; line-height: 1.5; color:#7F1D1D;">
+            • หักออกหาความต่าง: <b style="color:var(--whole-bg)">ส่วนทั้งหมด</b> - <b style="color:var(--part1-bg)">ส่วนย่อย</b> = <b style="color:var(--part2-bg)">ส่วนย่อยที่เหลือ</b><br>
+            • <span style="background:#FEF3C7; padding:2px 6px; border-radius:6px; color:#92400E;">ตัวตั้ง (Minuend) ต้องเป็นส่วนทั้งหมด และใหญ่ที่สุดเสมอ!</span>
+          </p>
+        </div>
+      </div>
+
+      <div style="text-align: center; color: #64748B; font-weight: bold; font-size: 0.95rem;">
+        กดปุ่ม "ถัดไป ➔" ด้านล่าง เพื่อเข้าสู่ภารกิจฝึกฝน 4 รูปแบบในแต่ละส่วน
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Interactive Drag and Drop (4 Practice Challenges) -->
+    <div class="slide" id="slide-2">
+      <h2 style="color:#1E293B;"><i class="fa-solid fa-users"></i> กิจกรรมแยกส่วนย่อยและส่วนรวม (ฝึก 4 ภารกิจ)</h2>
+      
+      <!-- 4 Challenge Selector Buttons -->
+      <div class="selector-bar">
+        <button class="btn-select active" onclick="loadDragChallenge(0, this)">ภารกิจ 1: 👦 3 คน + 👧 2 คน</button>
+        <button class="btn-select" onclick="loadDragChallenge(1, this)">ภารกิจ 2: 👦 5 คน + 👧 4 คน</button>
+        <button class="btn-select" onclick="loadDragChallenge(2, this)">ภารกิจ 3: 👦 4 คน + 👧 6 คน</button>
+        <button class="btn-select" onclick="loadDragChallenge(3, this)">ภารกิจ 4: 👦 7 คน + 👧 3 คน</button>
+      </div>
+
+      <div class="concept-banner" id="s2-target-desc">
+        <span>คำสั่งภารกิจ 1: ลาก <b style="color:var(--part1-bg);">เด็กชาย 3 คน</b> เข้ากล่อง A และ <b style="color:var(--part2-bg);">เด็กหญิง 2 คน</b> เข้ากล่อง B แล้วสังเกต <b style="color:var(--whole-bg);">ผลรวม</b>!</span>
+      </div>
+
+      <div class="drag-area">
+        <div>
+          <div style="font-weight:bold; margin-bottom:4px; font-size:0.85rem; color:var(--part1-bg);">คลังเด็กชาย:</div>
+          <div style="display:flex; gap:4px; flex-wrap:wrap; max-width: 400px;" id="boy-pool"></div>
+        </div>
+        <div>
+          <div style="font-weight:bold; margin-bottom:4px; font-size:0.85rem; color:var(--part2-bg);">คลังเด็กหญิง:</div>
+          <div style="display:flex; gap:4px; flex-wrap:wrap; max-width: 400px;" id="girl-pool"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 15px; align-items: center; margin-top: 8px;">
+        <div style="flex: 1;">
+          <div style="font-weight: bold; color: var(--part1-bg); font-size: 0.85rem;">กล่องส่วนย่อย A (เด็กชาย)</div>
+          <div class="drop-zone" id="zone-part1" ondrop="drop(event, 'part1')" ondragover="allowDrop(event)"></div>
+        </div>
+        <div style="flex: 1;">
+          <div style="font-weight: bold; color: var(--part2-bg); font-size: 0.85rem;">กล่องส่วนย่อย B (เด็กหญิง)</div>
+          <div class="drop-zone" id="zone-part2" ondrop="drop(event, 'part2')" ondragover="allowDrop(event)"></div>
+        </div>
+      </div>
+
+      <div class="diagram-container">
+        <div class="number-bond-box">
+          <svg class="nb-svg" viewBox="0 0 280 220">
+            <line x1="140" y1="45" x2="55" y2="175" stroke="#94A3B8" stroke-width="4" stroke-dasharray="6,6"/>
+            <line x1="140" y1="45" x2="225" y2="175" stroke="#94A3B8" stroke-width="4" stroke-dasharray="6,6"/>
+          </svg>
+          <div class="nb-node nb-whole" id="s2-whole">0</div>
+          <div class="nb-node nb-part1" id="s2-part1">0</div>
+          <div class="nb-node nb-part2" id="s2-part2">0</div>
+        </div>
+
+        <div class="symbolic-box">
+          <div><span style="color:var(--part1-bg)" id="s2-eq-p1">0</span> + <span style="color:var(--part2-bg)" id="s2-eq-p2">0</span> = <span style="color:var(--whole-bg)" id="s2-eq-w1">0</span></div>
+          <div><span style="color:var(--whole-bg)" id="s2-eq-w2">0</span> - <span style="color:var(--part1-bg)" id="s2-eq-p3">0</span> = <span style="color:var(--part2-bg)" id="s2-eq-p4">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Visual Comparison (4 Examples) -->
+    <div class="slide" id="slide-3">
+      <h2 style="color:#1E293B;"><i class="fa-solid fa-layer-group"></i> เปรียบเทียบ 3 แผนภาพ (4 บริบทตัวอย่าง)</h2>
+      
+      <div class="selector-bar">
+        <button class="btn-select active" onclick="loadDiagramExample(0, this)">ตัวอย่างที่ 1: สัตว์เลี้ยง (3, 5, 8)</button>
+        <button class="btn-select" onclick="loadDiagramExample(1, this)">ตัวอย่างที่ 2: ผลไม้ (6, 4, 10)</button>
+        <button class="btn-select" onclick="loadDiagramExample(2, this)">ตัวอย่างที่ 3: เครื่องเขียน (9, 7, 16)</button>
+        <button class="btn-select" onclick="loadDiagramExample(3, this)">ตัวอย่างที่ 4: ของเล่น (8, 6, 14)</button>
+      </div>
+
+      <div class="concept-banner" id="s3-banner">
+        <span>ตัวอย่างที่ 1: <b style="color:var(--part1-bg)">สุนัข (🐶) 3 ตัว</b> และ <b style="color:var(--part2-bg)">แมว (🐱) 5 ตัว</b> ... <b style="color:var(--whole-bg)">รวมมีสัตว์ทั้งหมด 8 ตัว</b></span>
+      </div>
+
+      <div class="diagram-container" style="justify-content: space-around;">
+        <div style="text-align: center;">
+          <h4 style="margin-bottom: 4px;">1. Number Bond</h4>
+          <div class="number-bond-box">
+            <svg class="nb-svg" viewBox="0 0 280 220">
+              <line x1="140" y1="45" x2="55" y2="175" stroke="#94A3B8" stroke-width="4"/>
+              <line x1="140" y1="45" x2="225" y2="175" stroke="#94A3B8" stroke-width="4"/>
+            </svg>
+            <div class="nb-node nb-whole" id="s3-nb-w">8</div>
+            <div class="nb-node nb-part1" id="s3-nb-p1">3</div>
+            <div class="nb-node nb-part2" id="s3-nb-p2">5</div>
+          </div>
+        </div>
+
+        <div style="text-align: center;">
+          <h4 style="margin-bottom: 4px;">2. Bar Model (แท่งปริมาณ)</h4>
+          <div class="bar-model-box">
+            <div class="bar-row bar-whole" id="s3-bar-w">ทั้งหมด (Whole) = 8</div>
+            <div class="bar-parts-group">
+              <div class="bar-row bar-part1" id="s3-bar-p1" style="flex: 3;">3</div>
+              <div class="bar-row bar-part2" id="s3-bar-p2" style="flex: 5;">5</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: center;">
+          <h4 style="margin-bottom: 4px;">3. Symbolic Sentences</h4>
+          <div class="symbolic-box" id="s3-sym-box">
+            <div class="eq-line"><span style="color:var(--part1-bg)">3</span> + <span style="color:var(--part2-bg)">5</span> = <span style="color:var(--whole-bg)">8</span></div>
+            <div class="eq-line"><span style="color:var(--part2-bg)">5</span> + <span style="color:var(--part1-bg)">3</span> = <span style="color:var(--whole-bg)">8</span></div>
+            <div class="eq-line"><span style="color:var(--whole-bg)">8</span> - <span style="color:var(--part1-bg)">3</span> = <span style="color:var(--part2-bg)">5</span></div>
+            <div class="eq-line"><span style="color:var(--whole-bg)">8</span> - <span style="color:var(--part2-bg)">5</span> = <span style="color:var(--part1-bg)">3</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Interactive Practice Fact Family (4 Practice Sets) -->
+    <div class="slide" id="slide-4">
+      <h2 style="color:#1E293B;"><i class="fa-solid fa-pen-to-square"></i> ฝึกฝนเข้มข้น: Fact Family (จำแนกสีตาม Number Bond)</h2>
+      
+      <div class="selector-bar">
+        <button class="btn-select active" onclick="switchFactFamilySet(0, this)">ชุด 1: ลูกโป่ง 🎈</button>
+        <button class="btn-select" onclick="switchFactFamilySet(1, this)">ชุด 2: แอปเปิ้ล 🍎</button>
+        <button class="btn-select" onclick="switchFactFamilySet(2, this)">ชุด 3: ดาว ⭐</button>
+        <button class="btn-select" onclick="switchFactFamilySet(3, this)">ชุด 4: ปลา 🐟</button>
+      </div>
+
+      <div style="display: flex; gap: 20px; align-items: center; margin-top: 5px;">
+        <div style="flex: 1; text-align: center; background:#F8FAFC; padding: 12px; border-radius: 16px; border: 2px solid #E2E8F0;">
+          
+          <!-- Visual Icons Container with distinct colors for Part 1 & Part 2 -->
+          <div id="s4-icons" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-height: 48px; margin-bottom: 8px;"></div>
+          
+          <p style="font-weight: bold; font-size:0.95rem; line-height: 1.4;" id="s4-desc"></p>
+          
+          <div class="number-bond-box" style="margin: 8px auto 0 auto; transform: scale(0.85);">
+            <svg class="nb-svg" viewBox="0 0 280 220">
+              <line x1="140" y1="45" x2="55" y2="175" stroke="#94A3B8" stroke-width="4"/>
+              <line x1="140" y1="45" x2="225" y2="175" stroke="#94A3B8" stroke-width="4"/>
+            </svg>
+            <div class="nb-node nb-whole" id="s4-nb-w">7</div>
+            <div class="nb-node nb-part1" id="s4-nb-p1">4</div>
+            <div class="nb-node nb-part2" id="s4-nb-p2">3</div>
+          </div>
+        </div>
+
+        <div style="flex: 1.2;">
+          <p style="font-weight: bold; margin-bottom: 8px; font-size:0.95rem;">เติมประโยคสัญลักษณ์ให้ครบถ้วนทั้ง 4 สมการ:</p>
+          <div style="display: flex; flex-direction: column; gap: 8px; font-size: 1.15rem; font-weight: bold;">
+            <div><input type="number" class="math-input" id="s4-a1"> + <input type="number" class="math-input" id="s4-a2"> = <input type="number" class="math-input" id="s4-a3"></div>
+            <div><input type="number" class="math-input" id="s4-b1"> + <input type="number" class="math-input" id="s4-b2"> = <input type="number" class="math-input" id="s4-b3"></div>
+            <div><input type="number" class="math-input" id="s4-c1"> - <input type="number" class="math-input" id="s4-c2"> = <input type="number" class="math-input" id="s4-c3"></div>
+            <div><input type="number" class="math-input" id="s4-d1"> - <input type="number" class="math-input" id="s4-d2"> = <input type="number" class="math-input" id="s4-d3"></div>
+          </div>
+          <button class="btn-check" onclick="checkFactFamily()">ตรวจสอบคำตอบ ✨</button>
+          <div id="s4-feedback" style="margin-top: 6px; font-weight: bold; font-size:0.9rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: Expanded Practice - Zero & Missing Numbers (12 Questions - 4 per group) -->
+    <div class="slide" id="slide-5">
+      <h2 style="color:#1E293B;"><i class="fa-solid fa-puzzle-piece"></i> ท้าทาย: ฝึกฝนการลบด้วย 0 และการหาตัวไม่ทราบค่า (12 ข้อ)</h2>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 10px;">
+        <!-- Group 1: Subtract 0 (4 items) -->
+        <div style="background:#F8FAFC; padding:12px; border-radius:14px; border:2px solid #E2E8F0;">
+          <h4 style="color:var(--whole-bg); font-size:0.95rem; margin-bottom:6px;">1. การลบด้วย 0 (4 ข้อ)</h4>
+          <div style="font-size: 1.05rem; font-weight: bold; display: flex; flex-direction: column; gap: 8px;">
+            <div>8 - 0 = <input type="number" class="math-input" id="s5-q1"></div>
+            <div>15 - 0 = <input type="number" class="math-input" id="s5-q2"></div>
+            <div>24 - 0 = <input type="number" class="math-input" id="s5-q3"></div>
+            <div><input type="number" class="math-input" id="s5-q4"> - 0 = 50</div>
+          </div>
+        </div>
+
+        <!-- Group 2: Missing Minuend (4 items) -->
+        <div style="background:#F8FAFC; padding:12px; border-radius:14px; border:2px solid #E2E8F0;">
+          <h4 style="color:var(--part1-bg); font-size:0.95rem; margin-bottom:6px;">2. หาตัวตั้ง (<span style="color:var(--whole-bg)">Whole</span>) (4 ข้อ)</h4>
+          <div style="font-size: 1.05rem; font-weight: bold; display: flex; flex-direction: column; gap: 8px;">
+            <div><input type="number" class="math-input" id="s5-q5"> - 5 = 7</div>
+            <div><input type="number" class="math-input" id="s5-q6"> - 11 = 8</div>
+            <div><input type="number" class="math-input" id="s5-q7"> - 6 = 9</div>
+            <div><input type="number" class="math-input" id="s5-q8"> - 15 = 15</div>
+          </div>
+        </div>
+
+        <!-- Group 3: Missing Subtrahend (4 items) -->
+        <div style="background:#F8FAFC; padding:12px; border-radius:14px; border:2px solid #E2E8F0;">
+          <h4 style="color:var(--part2-bg); font-size:0.95rem; margin-bottom:6px;">3. หาตัวหัก (<span style="color:var(--part2-bg)">Part</span>) (4 ข้อ)</h4>
+          <div style="font-size: 1.05rem; font-weight: bold; display: flex; flex-direction: column; gap: 8px;">
+            <div>14 - <input type="number" class="math-input" id="s5-q9"> = 6</div>
+            <div>20 - <input type="number" class="math-input" id="s5-q10"> = 15</div>
+            <div>18 - <input type="number" class="math-input" id="s5-q11"> = 10</div>
+            <div>35 - <input type="number" class="math-input" id="s5-q12"> = 20</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 10px;">
+        <button class="btn-check" onclick="checkSlide5()">ตรวจคำตอบทั้ง 12 ข้อ ✨</button>
+        <div id="s5-feedback" style="margin-top: 6px; font-weight: bold; font-size: 0.9rem;"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Multi-Question Conceptual Quiz Assessment (8 Questions) -->
+    <div class="slide" id="slide-6">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="color:#1E293B;"><i class="fa-solid fa-circle-question"></i> คลังแบบทดสอบมโนทัศน์ (8 ข้อวัดผล)</h2>
+        <span id="quiz-progress" style="font-weight: bold; color: var(--primary);">ข้อ 1 จาก 8</span>
+      </div>
+      
+      <div style="margin-top: 10px; background: #F8FAFC; padding: 16px; border-radius: 18px; border: 2px solid #E2E8F0;">
+        <p style="font-size: 1.1rem; font-weight: bold; margin-bottom: 12px; color: #1E293B;" id="quiz-question-text">
+          คำถามจะแสดงที่นี่...
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;" id="quiz-options-container"></div>
+
+        <div id="quiz-explanation" style="margin-top: 12px; padding: 10px; border-radius: 12px; display: none; font-weight: bold; font-size:0.95rem;"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+        <button class="btn-tool" onclick="prevQuizQuestion()" id="btn-prev-q"><i class="fa-solid fa-chevron-left"></i> ข้อก่อนหน้า</button>
+        <span style="font-weight: bold; color: #059669;" id="quiz-score-indicator">คะแนนสะสม: 0 / 8</span>
+        <button class="btn-tool" onclick="nextQuizQuestion()" id="btn-next-q">ข้อถัดไป <i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-nav" id="prev-btn" onclick="changeSlide(-1)"><i class="fa-solid fa-arrow-left"></i> ก่อนหน้า</button>
+    <span class="slide-number" id="slide-num-indicator">สไลด์ 1 / 6</span>
+    <button class="btn-nav" id="next-btn" onclick="changeSlide(1)">ถัดไป <i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 6;
+
+    function updateSlideDisplay() {
+      document.querySelectorAll('.slide').forEach((s, idx) => {
+        s.classList.toggle('active', idx === currentSlide - 1);
+      });
+      document.getElementById('slide-num-indicator').textContent = `สไลด์ ${currentSlide} / ${totalSlides}`;
+      document.getElementById('prev-btn').disabled = (currentSlide === 1);
+      document.getElementById('next-btn').disabled = (currentSlide === totalSlides);
+    }
+
+    function changeSlide(delta) {
+      if (currentSlide + delta >= 1 && currentSlide + delta <= totalSlides) {
+        currentSlide += delta;
+        updateSlideDisplay();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => alert(` Error: ${err.message}`));
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    // Scratchpad Pen
+    const canvas = document.getElementById('pen-canvas');
+    const ctx = canvas.getContext('2d');
+    let isPenActive = false, isDrawing = false, penColor = '#2563EB';
+
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function togglePen() {
+      isPenActive = !isPenActive;
+      const btn = document.getElementById('pen-btn');
+      const status = document.getElementById('pen-status');
+      if (isPenActive) {
+        canvas.style.pointerEvents = 'auto';
+        btn.classList.add('active');
+        status.textContent = 'ปิดปากกา';
+      } else {
+        canvas.style.pointerEvents = 'none';
+        btn.classList.remove('active');
+        status.textContent = 'เปิดปากกา';
+      }
+    }
+
+    function setPenColor(color, el) {
+      penColor = color;
+      document.querySelectorAll('.color-picker').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function clearPen() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    canvas.addEventListener('mousedown', (e) => { if(!isPenActive) return; isDrawing = true; ctx.beginPath(); ctx.moveTo(e.clientX, e.clientY); });
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDrawing || !isPenActive) return;
+      ctx.lineTo(e.clientX, e.clientY);
+      ctx.strokeStyle = penColor; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+    });
+    canvas.addEventListener('mouseup', () => isDrawing = false);
+
+    // Slide 2: 4 Practice Drag Challenges
+    const dragChallenges = [
+      { b: 3, g: 2, desc: "คำสั่งภารกิจ 1: ลาก <b style='color:var(--part1-bg);'>เด็กชาย 3 คน</b> เข้ากล่อง A และ <b style='color:var(--part2-bg);'>เด็กหญิง 2 คน</b> เข้ากล่อง B แล้วสังเกต <b style='color:var(--whole-bg);'>ผลรวม</b>!" },
+      { b: 5, g: 4, desc: "คำสั่งภารกิจ 2: ลาก <b style='color:var(--part1-bg);'>เด็กชาย 5 คน</b> เข้ากล่อง A และ <b style='color:var(--part2-bg);'>เด็กหญิง 4 คน</b> เข้ากล่อง B แล้วสังเกต <b style='color:var(--whole-bg);'>ผลรวม</b>!" },
+      { b: 4, g: 6, desc: "คำสั่งภารกิจ 3: ลาก <b style='color:var(--part1-bg);'>เด็กชาย 4 คน</b> เข้ากล่อง A และ <b style='color:var(--part2-bg);'>เด็กหญิง 6 คน</b> เข้ากล่อง B แล้วสังเกต <b style='color:var(--whole-bg);'>ผลรวม</b>!" },
+      { b: 7, g: 3, desc: "คำสั่งภารกิจ 4: ลาก <b style='color:var(--part1-bg);'>เด็กชาย 7 คน</b> เข้ากล่อง A และ <b style='color:var(--part2-bg);'>เด็กหญิง 3 คน</b> เข้ากล่อง B แล้วสังเกต <b style='color:var(--whole-bg);'>ผลรวม</b>!" }
+    ];
+
+    function loadDragChallenge(index, btn) {
+      document.querySelectorAll('#slide-2 .btn-select').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const c = dragChallenges[index];
+      document.getElementById('s2-target-desc').innerHTML = `<span>${c.desc}</span>`;
+
+      const boyPool = document.getElementById('boy-pool');
+      const girlPool = document.getElementById('girl-pool');
+      boyPool.innerHTML = ''; girlPool.innerHTML = '';
+      document.getElementById('zone-part1').innerHTML = '';
+      document.getElementById('zone-part2').innerHTML = '';
+
+      for(let i=1; i<=c.b; i++) {
+        boyPool.innerHTML += `<span class="draggable-item" draggable="true" ondragstart="drag(event)" id="b_c${index}_${i}">👦</span>`;
+      }
+      for(let i=1; i<=c.g; i++) {
+        girlPool.innerHTML += `<span class="draggable-item" draggable="true" ondragstart="drag(event)" id="g_c${index}_${i}">👧</span>`;
+      }
+      updateDragCounts();
+    }
+
+    function allowDrop(ev) { ev.preventDefault(); ev.target.classList.add('drag-over'); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+
+    function drop(ev, part) {
+      ev.preventDefault();
+      ev.target.classList.remove('drag-over');
+      const data = ev.dataTransfer.getData("text");
+      const draggedEl = document.getElementById(data);
+      if (draggedEl) {
+        ev.target.appendChild(draggedEl);
+        updateDragCounts();
+      }
+    }
+
+    function updateDragCounts() {
+      const p1Count = document.getElementById('zone-part1').children.length;
+      const p2Count = document.getElementById('zone-part2').children.length;
+      const total = p1Count + p2Count;
+
+      document.getElementById('s2-part1').textContent = p1Count;
+      document.getElementById('s2-part2').textContent = p2Count;
+      document.getElementById('s2-whole').textContent = total;
+
+      document.getElementById('s2-eq-p1').textContent = p1Count;
+      document.getElementById('s2-eq-p2').textContent = p2Count;
+      document.getElementById('s2-eq-w1').textContent = total;
+
+      document.getElementById('s2-eq-w2').textContent = total;
+      document.getElementById('s2-eq-p3').textContent = p1Count;
+      document.getElementById('s2-eq-p4').textContent = p2Count;
+    }
+
+    // Slide 3: 4 Diagram Examples
+    const diagramExamples = [
+      { banner: "ตัวอย่างที่ 1: <b style='color:var(--part1-bg)'>สุนัข (🐶) 3 ตัว</b> และ <b style='color:var(--part2-bg)'>แมว (🐱) 5 ตัว</b> ... <b style='color:var(--whole-bg)'>รวมมีสัตว์ทั้งหมด 8 ตัว</b>", p1: 3, p2: 5, w: 8 },
+      { banner: "ตัวอย่างที่ 2: <b style='color:var(--part1-bg)'>แอปเปิ้ล (🍎) 6 ลูก</b> และ <b style='color:var(--part2-bg)'>ส้ม (🍊) 4 ลูก</b> ... <b style='color:var(--whole-bg)'>รวมมีผลไม้ทั้งหมด 10 ลูก</b>", p1: 6, p2: 4, w: 10 },
+      { banner: "ตัวอย่างที่ 3: <b style='color:var(--part1-bg)'>ดินสอ (✏️) 9 แท่ง</b> และ <b style='color:var(--part2-bg)'>ยางลบ (🧽) 7 ก้อน</b> ... <b style='color:var(--whole-bg)'>รวมมีเครื่องเขียนทั้งหมด 16 ชิ้น</b>", p1: 9, p2: 7, w: 16 },
+      { banner: "ตัวอย่างที่ 4: <b style='color:var(--part1-bg)'>หมีน้อย (🧸) 8 ตัว</b> และ <b style='color:var(--part2-bg)'>รถของเล่น (🚗) 6 คัน</b> ... <b style='color:var(--whole-bg)'>รวมมีของเล่นทั้งหมด 14 ชิ้น</b>", p1: 8, p2: 6, w: 14 }
+    ];
+
+    function loadDiagramExample(index, btn) {
+      document.querySelectorAll('#slide-3 .btn-select').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const data = diagramExamples[index];
+      document.getElementById('s3-banner').innerHTML = `<span>${data.banner}</span>`;
+      
+      document.getElementById('s3-nb-w').textContent = data.w;
+      document.getElementById('s3-nb-p1').textContent = data.p1;
+      document.getElementById('s3-nb-p2').textContent = data.p2;
+
+      document.getElementById('s3-bar-w').textContent = `ทั้งหมด (Whole) = ${data.w}`;
+      const barP1 = document.getElementById('s3-bar-p1');
+      const barP2 = document.getElementById('s3-bar-p2');
+      barP1.textContent = data.p1; barP2.textContent = data.p2;
+      barP1.style.flex = data.p1; barP2.style.flex = data.p2;
+
+      document.getElementById('s3-sym-box').innerHTML = `
+        <div class="eq-line"><span style="color:var(--part1-bg)">${data.p1}</span> + <span style="color:var(--part2-bg)">${data.p2}</span> = <span style="color:var(--whole-bg)">${data.w}</span></div>
+        <div class="eq-line"><span style="color:var(--part2-bg)">${data.p2}</span> + <span style="color:var(--part1-bg)">${data.p1}</span> = <span style="color:var(--whole-bg)">${data.w}</span></div>
+        <div class="eq-line"><span style="color:var(--whole-bg)">${data.w}</span> - <span style="color:var(--part1-bg)">${data.p1}</span> = <span style="color:var(--part2-bg)">${data.p2}</span></div>
+        <div class="eq-line"><span style="color:var(--whole-bg)">${data.w}</span> - <span style="color:var(--part2-bg)">${data.p2}</span> = <span style="color:var(--part1-bg)">${data.p1}</span></div>
+      `;
+    }
+
+    // Slide 4: SVG Icons & Fact Family Sets matching Number Bond Colors
+    const iconSVGs = {
+      balloonRed: `<svg width="34" height="40" viewBox="0 0 64 72"><path fill="#ef4444" d="M 32 8 C 20 8 12 18 12 30 C 12 40 22 48 30 50 L 28 52 L 36 52 L 34 50 C 42 48 52 40 52 30 C 52 18 44 8 32 8 Z"/><ellipse cx="24" cy="20" rx="4" ry="7" fill="#ffffff" opacity="0.4" transform="rotate(-20 24 20)"/><path d="M 32 52 Q 28 58 34 68" stroke="#0284c7" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+      balloonBlue: `<svg width="34" height="40" viewBox="0 0 64 72"><path fill="#0284c7" d="M 32 8 C 20 8 12 18 12 30 C 12 40 22 48 30 50 L 28 52 L 36 52 L 34 50 C 42 48 52 40 52 30 C 52 18 44 8 32 8 Z"/><ellipse cx="24" cy="20" rx="4" ry="7" fill="#ffffff" opacity="0.4" transform="rotate(-20 24 20)"/><path d="M 32 52 Q 28 58 34 68" stroke="#0284c7" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+      appleRed: `<svg width="34" height="34" viewBox="0 0 24 24"><path fill="#ef4444" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83z"/><path fill="#15803d" d="M12 6.5c1.2-1.5 2.5-2.5 4.5-2.5 0 2-1 3.5-2.5 4.5C13 8 12.2 7.2 12 6.5z"/></svg>`,
+      appleGreen: `<svg width="34" height="34" viewBox="0 0 24 24"><path fill="#16a34a" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83z"/><path fill="#15803d" d="M12 6.5c1.2-1.5 2.5-2.5 4.5-2.5 0 2-1 3.5-2.5 4.5C13 8 12.2 7.2 12 6.5z"/></svg>`,
+      starYellow: `<svg width="34" height="34" viewBox="0 0 24 24" fill="#f59e0b"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,
+      starBlue: `<svg width="34" height="34" viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,
+      fishOrange: `<svg width="34" height="34" viewBox="0 0 64 64"><path fill="#f97316" d="M 52,32 C 52,20 38,12 24,12 C 18,12 10,16 4,10 C 8,24 8,40 4,54 C 10,48 18,52 24,52 C 38,52 52,44 52,32 Z"/><circle cx="40" cy="24" r="3" fill="#ffffff"/><circle cx="41" cy="24" r="1.5" fill="#000000"/></svg>`,
+      fishBlue: `<svg width="34" height="34" viewBox="0 0 64 64"><path fill="#0284c7" d="M 52,32 C 52,20 38,12 24,12 C 18,12 10,16 4,10 C 8,24 8,40 4,54 C 10,48 18,52 24,52 C 38,52 52,44 52,32 Z"/><circle cx="40" cy="24" r="3" fill="#ffffff"/><circle cx="41" cy="24" r="1.5" fill="#000000"/></svg>`
+    };
+
+    const factFamilySets = [
+      { 
+        icon1: 'balloonRed', icon2: 'balloonBlue', 
+        desc: "<span style='color:#ef4444;'>ลูกโป่งสีแดง 4 ลูก</span> และ <span style='color:#0284c7;'>ลูกโป่งสีฟ้า 3 ลูก</span> (<span style='color:var(--whole-bg);'>รวม 7 ลูก</span>)", 
+        p1: 4, p2: 3, w: 7 
+      },
+      { 
+        icon1: 'appleRed', icon2: 'appleGreen', 
+        desc: "<span style='color:#ef4444;'>แอปเปิ้ลแดง 5 ลูก</span> และ <span style='color:#16a34a;'>แอปเปิ้ลเขียว 2 ลูก</span> (<span style='color:var(--whole-bg);'>รวม 7 ลูก</span>)", 
+        p1: 5, p2: 2, w: 7 
+      },
+      { 
+        icon1: 'starYellow', icon2: 'starBlue', 
+        desc: "<span style='color:#f59e0b;'>ดาวสีเหลือง 6 ดวง</span> และ <span style='color:#0284c7;'>ดาวสีฟ้า 3 ดวง</span> (<span style='color:var(--whole-bg);'>รวม 9 ดวง</span>)", 
+        p1: 6, p2: 3, w: 9 
+      },
+      { 
+        icon1: 'fishOrange', icon2: 'fishBlue', 
+        desc: "<span style='color:#f97316;'>ปลาสีส้ม 7 ตัว</span> และ <span style='color:#0284c7;'>ปลาสีฟ้า 5 ตัว</span> (<span style='color:var(--whole-bg);'>รวม 12 ตัว</span>)", 
+        p1: 7, p2: 5, w: 12 
+      }
+    ];
+    let currentFactSet = 0;
+
+    function switchFactFamilySet(index, btn) {
+      document.querySelectorAll('#slide-4 .btn-select').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      currentFactSet = index;
+      const set = factFamilySets[index];
+      
+      let iconsMarkup = '';
+      for(let i = 0; i < set.p1; i++) { iconsMarkup += iconSVGs[set.icon1]; }
+      for(let i = 0; i < set.p2; i++) { iconsMarkup += iconSVGs[set.icon2]; }
+
+      document.getElementById('s4-icons').innerHTML = iconsMarkup;
+      document.getElementById('s4-desc').innerHTML = set.desc;
+      document.getElementById('s4-nb-w').textContent = set.w;
+      document.getElementById('s4-nb-p1').textContent = set.p1;
+      document.getElementById('s4-nb-p2').textContent = set.p2;
+
+      ['a1','a2','a3','b1','b2','b3','c1','c2','c3','d1','d2','d3'].forEach(id => {
+        const input = document.getElementById('s4-' + id);
+        input.value = '';
+        input.classList.remove('correct', 'incorrect');
+      });
+      document.getElementById('s4-feedback').textContent = '';
+    }
+
+    function checkFactFamily() {
+      const set = factFamilySets[currentFactSet];
+      const p1 = set.p1, p2 = set.p2, w = set.w;
+      const v = id => parseInt(document.getElementById(id).value) || 0;
+
+      const c1 = (v('s4-a1') === p1 && v('s4-a2') === p2 && v('s4-a3') === w) || (v('s4-a1') === p2 && v('s4-a2') === p1 && v('s4-a3') === w);
+      const c2 = (v('s4-b1') === p1 && v('s4-b2') === p2 && v('s4-b3') === w) || (v('s4-b1') === p2 && v('s4-b2') === p1 && v('s4-b3') === w);
+      const c3 = (v('s4-c1') === w && v('s4-c2') === p1 && v('s4-c3') === p2) || (v('s4-c1') === w && v('s4-c2') === p2 && v('s4-c3') === p1);
+      const c4 = (v('s4-d1') === w && v('s4-d2') === p1 && v('s4-d3') === p2) || (v('s4-d1') === w && v('s4-d2') === p2 && v('s4-d3') === p1);
+
+      const fb = document.getElementById('s4-feedback');
+      if (c1 && c2 && c3 && c4) {
+        fb.style.color = '#10B981';
+        fb.textContent = '🎉 ถูกต้องสมบูรณ์! คุณเข้าใจ Fact Family เป็นอย่างดี';
+      } else {
+        fb.style.color = '#EF4444';
+        fb.textContent = '❌ มีบางสมการยังไม่ถูกต้อง ลองทบทวนตัวตั้งและผลรวมอีกครั้ง!';
+      }
+    }
+
+    // Slide 5: Check 12 Questions
+    function checkSlide5() {
+      const answers = {
+        's5-q1': 8, 's5-q2': 15, 's5-q3': 24, 's5-q4': 50,
+        's5-q5': 12, 's5-q6': 19, 's5-q7': 15, 's5-q8': 30,
+        's5-q9': 8, 's5-q10': 5, 's5-q11': 8, 's5-q12': 15
+      };
+
+      let correctCount = 0;
+      for (const [id, val] of Object.entries(answers)) {
+        const input = document.getElementById(id);
+        if (parseInt(input.value) === val) {
+          input.classList.add('correct');
+          input.classList.remove('incorrect');
+          correctCount++;
+        } else {
+          input.classList.add('incorrect');
+          input.classList.remove('correct');
+        }
+      }
+
+      const fb = document.getElementById('s5-feedback');
+      if (correctCount === 12) {
+        fb.style.color = '#10B981';
+        fb.textContent = `🎉 ถูกต้องครบถ้วนทั้ง 12 ข้อ! ยอดเยี่ยมมากครับ`;
+      } else {
+        fb.style.color = '#EF4444';
+        fb.textContent = `ตอบถูกต้อง ${correctCount} จาก 12 ข้อ (ลองพิจารณาข้อที่ผิดใหม่อีกครั้งนะ)`;
+      }
+    }
+
+    // Slide 6: 8 Quiz Bank Questions
+    const quizBank = [
+      {
+        q: "1. กำหนด Number Bond: ทั้งหมด = 19, ส่วนย่อย A = 11, ส่วนย่อย B = 8<br>ประโยคสัญลักษณ์การลบข้อใดถูกต้อง?",
+        opts: ["19 + 8 = 11", "19 - 8 = 11", "11 - 8 = 19", "8 - 11 = 19"], ans: 1,
+        exp: "<b>ถูกต้อง!</b> การลบต้องนำ 'ส่วนทั้งหมด' (19) มาเป็นตัวตั้งเสมอ"
+      },
+      {
+        q: "2. จากประโยคสัญลักษณ์ <b>▢ - 7 = 9</b> ตัวเลขใน ▢ (ตัวตั้ง) คือเท่าใด?",
+        opts: ["2", "16", "6", "14"], ans: 1,
+        exp: "<b>ถูกต้อง!</b> ตัวตั้งหาได้จาก ส่วนย่อย + ส่วนย่อย (7 + 9 = 16)"
+      },
+      {
+        q: "3. ถ้า <b>A + B = C</b> และ <b>C - A = B</b> จำนวนใดมีค่ามากที่สุดเสมอ?",
+        opts: ["A", "B", "C", "เท่ากันทุกจำนวน"], ans: 2,
+        exp: "<b>ถูกต้อง!</b> C คือส่วนทั้งหมด (Whole) จึงมีขนาดใหญ่ที่สุดเสมอ"
+      },
+      {
+        q: "4. ประโยคสัญลักษณ์ <b>25 - 0 = ▢</b> มีผลลัพธ์ตรงกับข้อใด?",
+        opts: ["0", "25", "52", "หาค่าไม่ได้"], ans: 1,
+        exp: "<b>ถูกต้อง!</b> การลบด้วย 0 ผลลัพธ์จะเท่ากับจำนวนเดิม"
+      },
+      {
+        q: "5. มีส้มทั้งหมด 15 ลูก เน่าเสียไป 4 ลูก เหลือส้มดีกี่ลูก? เขียนเป็นประโยคสัญลักษณ์ได้อย่างไร?",
+        opts: ["15 + 4 = 19", "15 - 4 = 11", "4 + 15 = 19", "15 - 11 = 4"], ans: 1,
+        exp: "<b>ถูกต้อง!</b> 15 คือส่วนทั้งหมด หักส่วนย่อย 4 ออก จะเหลือส่วนย่อยอีกส่วนคือ 11"
+      },
+      {
+        q: "6. จากประโยคสัญลักษณ์ <b>18 - ▢ = 10</b> ตัวเลขใน ▢ คือเท่าใด?",
+        opts: ["28", "8", "10", "18"], ans: 1,
+        exp: "<b>ถูกต้อง!</b> หาตัวหัก (Part) ได้จาก ส่วนทั้งหมด - ส่วนย่อยที่รู้ค่า (18 - 10 = 8)"
+      },
+      {
+        q: "7. ข้อใดคือความสัมพันธ์ Fact Family ของชุดตัวเลข (6, 8, 14)?",
+        opts: ["6 + 14 = 8", "14 - 6 = 8", "8 - 6 = 14", "14 + 6 = 8"], ans: 1,
+        exp: "<b>ถูกต้อง!</b> 14 - 6 = 8 คือสมการการลบที่ถูกต้องใน Fact Family"
+      },
+      {
+        q: "8. ถ้า <b>12 - 12 = ▢</b> ผลลัพธ์จะมีค่าเท่าใด?",
+        opts: ["12", "0", "24", "1"], ans: 1,
+        exp: "<b>ถูกต้อง!</b> นำจำนวนใดๆ หักออกด้วยตัวมันเอง ผลลัพธ์จะเหลือ 0 เสมอ"
+      }
+    ];
+
+    let currentQuizIndex = 0;
+    let quizScores = new Array(8).fill(false);
+
+    function renderQuizQuestion() {
+      const qData = quizBank[currentQuizIndex];
+      document.getElementById('quiz-progress').textContent = `ข้อ ${currentQuizIndex + 1} จาก ${quizBank.length}`;
+      document.getElementById('quiz-question-text').innerHTML = qData.q;
+      
+      const container = document.getElementById('quiz-options-container');
+      container.innerHTML = '';
+
+      qData.opts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.innerHTML = `${String.fromCharCode(65 + idx)}. ${optText}`;
+        btn.onclick = () => selectQuizAnswer(idx, btn);
+        container.appendChild(btn);
+      });
+
+      document.getElementById('quiz-explanation').style.display = 'none';
+      document.getElementById('btn-prev-q').disabled = (currentQuizIndex === 0);
+      document.getElementById('btn-next-q').disabled = (currentQuizIndex === quizBank.length - 1);
+    }
+
+    function selectQuizAnswer(selectedIndex, btn) {
+      const qData = quizBank[currentQuizIndex];
+      const opts = document.querySelectorAll('#quiz-options-container .quiz-opt');
+      opts.forEach(o => o.disabled = true);
+
+      const exp = document.getElementById('quiz-explanation');
+      exp.style.display = 'block';
+
+      if (selectedIndex === qData.ans) {
+        btn.classList.add('correct');
+        exp.style.background = '#D1FAE5';
+        exp.style.color = '#065F46';
+        exp.innerHTML = qData.exp;
+        quizScores[currentQuizIndex] = true;
+      } else {
+        btn.classList.add('wrong');
+        opts[qData.ans].classList.add('correct');
+        exp.style.background = '#FEE2E2';
+        exp.style.color = '#991B1B';
+        exp.innerHTML = `<b>ยังไม่ถูกต้อง ❌</b><br>${qData.exp}`;
+        quizScores[currentQuizIndex] = false;
+      }
+
+      const totalScore = quizScores.filter(Boolean).length;
+      document.getElementById('quiz-score-indicator').textContent = `คะแนนสะสม: ${totalScore} / ${quizBank.length}`;
+    }
+
+    function prevQuizQuestion() {
+      if (currentQuizIndex > 0) {
+        currentQuizIndex--;
+        renderQuizQuestion();
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIndex < quizBank.length - 1) {
+        currentQuizIndex++;
+        renderQuizQuestion();
+      }
+    }
+
+    // Init Page State
+    updateSlideDisplay();
+    loadDragChallenge(0, document.querySelector('#slide-2 .btn-select'));
+    switchFactFamilySet(0, document.querySelector('#slide-4 .btn-select'));
+    renderQuizQuestion();
+  </script>
+</body>
+</html>

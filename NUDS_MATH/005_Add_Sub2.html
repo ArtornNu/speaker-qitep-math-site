@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สื่อการเรียนรู้คณิตศาสตร์ - ความสัมพันธ์บวกลบ และ การเปลี่ยนการลบเป็นบวก</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 15px 100px 15px;
+      position: relative;
+    }
+
+    /* Floating Scratchpad Canvas Overlay */
+    #drawing-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 90;
+      pointer-events: none;
+      cursor: crosshair;
+    }
+
+    /* Header & Navigation */
+    .app-header {
+      background: #ffffff;
+      width: 100%;
+      max-width: 900px;
+      padding: 24px 30px;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.08);
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 100;
+    }
+
+    .app-title {
+      color: #1e1b4b;
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .app-title i {
+      color: #4f46e5;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: 2px solid #e2e8f0;
+      padding: 12px 24px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: #e0e7ff;
+      color: #3730a3;
+      border-color: #c7d2fe;
+    }
+
+    .tab-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Container Box */
+    .content-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 900px;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+      padding: 30px;
+      position: relative;
+      z-index: 100;
+    }
+
+    .tab-page {
+      display: none;
+    }
+
+    .tab-page.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-heading {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      color: #1e293b;
+      font-weight: 700;
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    /* Big Fillable Input Styling */
+    .num-input {
+      width: 70px;
+      height: 54px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      border: 3px solid #cbd5e1;
+      border-radius: 14px;
+      outline: none;
+      color: #1e1b4b;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .num-input:focus {
+      border-color: #4f46e5;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+      transform: scale(1.04);
+    }
+
+    .num-input.correct {
+      border-color: #10b981 !important;
+      background-color: #ecfdf5 !important;
+      color: #047857 !important;
+    }
+
+    .num-input.incorrect {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      color: #b91c1c !important;
+    }
+
+    /* Mode 1 Layout: Number Bonds & 4 Equations */
+    .bond-section {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 30px;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 768px) {
+      .bond-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bond-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bond-diagram {
+      position: relative;
+      width: 260px;
+      height: 220px;
+      margin-top: 10px;
+    }
+
+    .bond-line-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .bond-node {
+      position: absolute;
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+      z-index: 2;
+    }
+
+    .node-whole {
+      background: #4f46e5;
+      color: #ffffff;
+      top: 10px;
+      left: 92.5px;
+    }
+
+    .node-part1 {
+      background: #10b981;
+      color: #ffffff;
+      bottom: 10px;
+      left: 15px;
+    }
+
+    .node-part2 {
+      background: #f59e0b;
+      color: #ffffff;
+      bottom: 10px;
+      right: 15px;
+    }
+
+    .eq-group {
+      background: #f8fafc;
+      padding: 25px;
+      border-radius: 20px;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .eq-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    /* Mode 2 Layout: Subtraction to Addition (Break 10) */
+    .decompose-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+
+    .big-problem {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #1e1b4b;
+      background: #e0e7ff;
+      padding: 15px;
+      border-radius: 16px;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .step-badge {
+      background: #4f46e5;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .step-highlight {
+      color: #4f46e5;
+      font-weight: 800;
+    }
+
+    .highlight-sub {
+      color: #d97706;
+      font-weight: 800;
+    }
+
+    .highlight-add {
+      color: #059669;
+      font-weight: 800;
+    }
+
+    /* Action Buttons */
+    .action-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 17px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .btn-check {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-check:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+
+    .btn-next {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .btn-next:hover {
+      background: #4338ca;
+      transform: translateY(-2px);
+    }
+
+    .feedback-banner {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .feedback-banner.show-correct {
+      display: block;
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #a7f3d0;
+    }
+
+    .feedback-banner.show-incorrect {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #fca5a5;
+    }
+
+    /* Scratchpad Canvas Control Toolbar */
+    .scratchpad-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: #ffffff;
+      padding: 10px 24px;
+      border-radius: 50px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .scratchpad-toggle {
+      background: #f1f5f9;
+      color: #475569;
+      border: 2px solid #cbd5e1;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .scratchpad-toggle.active {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    .color-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #cbd5e1;
+      transition: all 0.2s;
+    }
+
+    .color-btn.selected {
+      box-shadow: 0 0 0 3px #4f46e5;
+      transform: scale(1.15);
+    }
+
+    .clear-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .clear-btn:hover {
+      background: #fca5a5;
+    }
+
+    /* Helper preset list */
+    .preset-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: #e0e7ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    /* ============ Sub-navigation (within Mode 1) ============ */
+    .sub-nav-tabs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab-btn {
+      background: #ffffff;
+      color: #4f46e5;
+      border: 2px solid #c7d2fe;
+      padding: 10px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-tab-btn:hover {
+      background: #eef2ff;
+    }
+
+    .sub-tab-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .sub-tab-page {
+      display: none;
+    }
+
+    .sub-tab-page.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    /* ============ Picture (รูปภาพ) representation ============ */
+    .picture-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .picture-group-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .icon-counter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 30px;
+      line-height: 1;
+      margin-bottom: 18px;
+      min-height: 40px;
+    }
+
+    .picture-whole-tag {
+      text-align: center;
+      font-weight: 800;
+      color: #1e1b4b;
+      background: #e0e7ff;
+      border-radius: 14px;
+      padding: 8px 16px;
+      display: inline-block;
+      font-size: 16px;
+    }
+
+    /* ============ Ten Frame representation ============ */
+    .tenframe-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .tenframe-block {
+      margin-bottom: 18px;
+    }
+
+    .tenframe-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .tenframe-wrap {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tenframe-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: #94a3b8;
+      padding: 4px;
+      border-radius: 8px;
+      width: fit-content;
+    }
+
+    .tenframe-cell {
+      width: 32px;
+      height: 32px;
+      background: #ffffff;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tenframe-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    /* ============ Mode 2: Number Bond explanation ============ */
+    .m2-bond-panel {
+      background: #f0f4ff;
+      border: 2px solid #c7d2fe;
+      border-radius: 20px;
+      padding: 25px;
+      margin-top: 25px;
+    }
+
+    .m2-bond-heading {
+      font-weight: 800;
+      color: #1e1b4b;
+      font-size: 18px;
+      margin-bottom: 18px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .m2-bond-diagram {
+      position: relative;
+      width: 260px;
+      height: 220px;
+      margin: 10px auto 0 auto;
+    }
+
+    .m2-dashed-tag {
+      background: #fff7ed;
+      border: 2px dashed #f59e0b;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #1e1b4b;
+    }
+
+    .m2-arrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .m2-static-node {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    }
+
+    .m2-echo-line {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 20px;
+      color: #1e1b4b;
+    }
+
+    /* ============ Word Problems (โจทย์ปัญหา) ============ */
+    .wp-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+
+    .wp-number-badge {
+      background: #4f46e5;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      margin-right: 10px;
+    }
+
+    .wp-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 14px;
+      display: inline;
+    }
+
+    .wp-icons-row {
+      font-size: 26px;
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+    }
+
+    .wp-eq-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #334155;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .wp-sentence-row {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wp-feedback {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .wp-feedback.show-correct {
+      display: block;
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #a7f3d0;
+    }
+
+    .wp-feedback.show-incorrect {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Canvas Overlay for Drawing/Scratchpad -->
+  <canvas id="drawing-canvas"></canvas>
+
+  <!-- Top Title & Navigation -->
+  <div class="app-header">
+    <div class="app-title">
+      <i class="fa-solid fa-shapes"></i>
+      <span>สื่อการเรียนรู้คณิตศาสตร์ ประถมศึกษา</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchMode(1)">
+        <i class="fa-solid fa-right-left"></i> หมวด 1: ความสัมพันธ์ บวก & ลบ
+      </button>
+      <button class="tab-btn" onclick="switchMode(2)">
+        <i class="fa-solid fa-arrow-right-arrow-left"></i> หมวด 2: เปลี่ยนการลบเป็นบวก
+      </button>
+      <button class="tab-btn" onclick="switchMode(3)">
+        <i class="fa-solid fa-lightbulb"></i> โจทย์ปัญหา
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Work Card -->
+  <div class="content-card">
+    
+    <!-- ========================================== -->
+    <!-- MODE 1: Fact Families (ความสัมพันธ์ บวก-ลบ) -->
+    <!-- ========================================== -->
+    <div id="mode1" class="tab-page active">
+      <div class="page-heading">
+        <div class="page-title">หมวดที่ 1: ความสัมพันธ์ระหว่างการบวกและการลบ</div>
+        <div class="page-subtitle">พิมพ์ตัวเลขลงในช่องว่างเพื่อสร้างประโยคสัญลักษณ์ให้ถูกต้องตามผังแสดงตัวเลข</div>
+      </div>
+
+      <div class="preset-row">
+        <span style="font-size: 14px; color: #64748b; align-self: center; font-weight:600;">เลือกชุดตัวอย่าง:</span>
+        <button class="preset-btn" onclick="setMode1Problem(8, 5, 13)">8 + 5 = 13</button>
+        <button class="preset-btn" onclick="setMode1Problem(9, 6, 15)">9 + 6 = 15</button>
+        <button class="preset-btn" onclick="setMode1Problem(7, 4, 11)">7 + 4 = 11</button>
+        <button class="preset-btn" onclick="randomMode1()"><i class="fa-solid fa-shuffle"></i> สุ่มโจทย์ใหม่</button>
+      </div>
+
+      <!-- Sub-navigation: 3 representations of the same fact family -->
+      <div class="sub-nav-tabs">
+        <button class="sub-tab-btn active" onclick="switchMode1Sub(1)">
+          <i class="fa-solid fa-image"></i> รูปภาพ
+        </button>
+        <button class="sub-tab-btn" onclick="switchMode1Sub(2)">
+          <i class="fa-solid fa-table-cells"></i> Ten Frame
+        </button>
+        <button class="sub-tab-btn" onclick="switchMode1Sub(3)">
+          <i class="fa-solid fa-circle-nodes"></i> Number Bond
+        </button>
+      </div>
+
+      <!-- =============== SUB 1: PICTURES =============== -->
+      <div id="m1-sub-picture" class="sub-tab-page active">
+        <div class="picture-box">
+          <div class="picture-group-label">กลุ่มที่ 1 (<span id="m1-pic-p1-num">8</span> ชิ้น)</div>
+          <div class="icon-counter-row" id="m1-pic-part1"></div>
+          <div class="picture-group-label">กลุ่มที่ 2 (<span id="m1-pic-p2-num">5</span> ชิ้น)</div>
+          <div class="icon-counter-row" id="m1-pic-part2"></div>
+          <div style="text-align:center;">
+            <span class="picture-whole-tag">รวมทั้งหมด = <span id="m1-pic-whole-num">13</span> ชิ้น</span>
+          </div>
+        </div>
+
+        <div class="eq-group">
+          <div class="eq-row">
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e1-1">
+            <span>+</span>
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e1-2">
+            <span>=</span>
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e1-3">
+          </div>
+          <div class="eq-row">
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e2-1">
+            <span>+</span>
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e2-2">
+            <span>=</span>
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e2-3">
+          </div>
+          <div class="eq-row">
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e3-1">
+            <span>-</span>
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e3-2">
+            <span>=</span>
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e3-3">
+          </div>
+          <div class="eq-row">
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e4-1">
+            <span>-</span>
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e4-2">
+            <span>=</span>
+            <input type="text" inputmode="numeric" class="num-input m1p-in" id="m1p-e4-3">
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="m1p-feedback"></div>
+        <div class="action-row">
+          <button class="btn btn-check" onclick="checkMode1('p')"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        </div>
+      </div>
+
+      <!-- =============== SUB 2: TEN FRAME =============== -->
+      <div id="m1-sub-tenframe" class="sub-tab-page">
+        <div class="tenframe-box">
+          <div class="tenframe-block">
+            <div class="tenframe-label">ส่วนที่ 1 = <span id="m1-tf-p1-num">8</span></div>
+            <div id="m1-tf-part1"></div>
+          </div>
+          <div class="tenframe-block">
+            <div class="tenframe-label">ส่วนที่ 2 = <span id="m1-tf-p2-num">5</span></div>
+            <div id="m1-tf-part2"></div>
+          </div>
+          <div class="tenframe-block" style="margin-bottom:0;">
+            <div class="tenframe-label">รวมทั้งหมด = <span id="m1-tf-whole-num">13</span></div>
+            <div id="m1-tf-whole"></div>
+          </div>
+        </div>
+
+        <div class="eq-group">
+          <div class="eq-row">
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e1-1">
+            <span>+</span>
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e1-2">
+            <span>=</span>
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e1-3">
+          </div>
+          <div class="eq-row">
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e2-1">
+            <span>+</span>
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e2-2">
+            <span>=</span>
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e2-3">
+          </div>
+          <div class="eq-row">
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e3-1">
+            <span>-</span>
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e3-2">
+            <span>=</span>
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e3-3">
+          </div>
+          <div class="eq-row">
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e4-1">
+            <span>-</span>
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e4-2">
+            <span>=</span>
+            <input type="text" inputmode="numeric" class="num-input m1t-in" id="m1t-e4-3">
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="m1t-feedback"></div>
+        <div class="action-row">
+          <button class="btn btn-check" onclick="checkMode1('t')"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        </div>
+      </div>
+
+      <!-- =============== SUB 3: NUMBER BOND =============== -->
+      <div id="m1-sub-bond" class="sub-tab-page">
+        <div class="bond-section">
+          <!-- Number Bond Visual Diagram -->
+          <div class="bond-box">
+            <div style="font-weight: 700; color: #475569; margin-bottom: 5px;">ผังแสดงความสัมพันธ์</div>
+            <div class="bond-diagram">
+              <svg class="bond-line-svg" viewBox="0 0 260 220">
+                <line x1="130" y1="47.5" x2="52.5" y2="172.5" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+                <line x1="130" y1="47.5" x2="207.5" y2="172.5" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+              </svg>
+              <div class="bond-node node-whole" id="m1-whole">13</div>
+              <div class="bond-node node-part1" id="m1-part1">8</div>
+              <div class="bond-node node-part2" id="m1-part2">5</div>
+            </div>
+          </div>
+
+          <!-- 4 Fillable Equations -->
+          <div class="eq-group">
+            <!-- Equation 1: A + B = C -->
+            <div class="eq-row">
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e1-1">
+              <span>+</span>
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e1-2">
+              <span>=</span>
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e1-3">
+            </div>
+            <!-- Equation 2: B + A = C -->
+            <div class="eq-row">
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e2-1">
+              <span>+</span>
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e2-2">
+              <span>=</span>
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e2-3">
+            </div>
+            <!-- Equation 3: C - A = B -->
+            <div class="eq-row">
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e3-1">
+              <span>-</span>
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e3-2">
+              <span>=</span>
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e3-3">
+            </div>
+            <!-- Equation 4: C - B = A -->
+            <div class="eq-row">
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e4-1">
+              <span>-</span>
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e4-2">
+              <span>=</span>
+              <input type="text" inputmode="numeric" class="num-input m1-in" id="m1-e4-3">
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="m1-feedback"></div>
+
+        <div class="action-row">
+          <button class="btn btn-check" onclick="checkMode1('')"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODE 2: Subtraction to Addition (Break 10) -->
+    <!-- ========================================== -->
+    <div id="mode2" class="tab-page">
+      <div class="page-heading">
+        <div class="page-title">หมวดที่ 2: การเปลี่ยนการลบเป็นการบวก (เทคนิคหักออกจาก 10)</div>
+        <div class="page-subtitle">ตัวอย่าง: $16 - 7 = 3 + 6 = 9$ (โดย $3$ มาจาก $10 - 7$ และ $6$ คือหลักหน่วยของ $16$)</div>
+      </div>
+
+      <div class="preset-row">
+        <span style="font-size: 14px; color: #64748b; align-self: center; font-weight:600;">เลือกชุดตัวอย่าง:</span>
+        <button class="preset-btn" onclick="setMode2Problem(16, 7)">16 - 7</button>
+        <button class="preset-btn" onclick="setMode2Problem(14, 8)">14 - 8</button>
+        <button class="preset-btn" onclick="setMode2Problem(15, 9)">15 - 9</button>
+        <button class="preset-btn" onclick="setMode2Problem(13, 6)">13 - 6</button>
+      </div>
+
+      <div class="decompose-box">
+        <!-- Big Problem Header -->
+        <div class="big-problem">
+          <span>หาผลลัพธ์ของ:</span>
+          <span style="color: #4f46e5;" id="m2-display-prob">16 - 7</span>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="step-card">
+          <span class="step-badge">ขั้นที่ 1</span>
+          <span>แยกตัวตั้ง <span id="m2-minuend-txt" class="step-highlight">16</span> ออกเป็น 10 กับ</span>
+          <input type="text" inputmode="numeric" class="num-input" id="m2-step1-unit">
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+          <span class="step-badge">ขั้นที่ 2</span>
+          <span>นำ 10 มาลบตัวลบ: 10 - <span id="m2-subtrahend-txt" class="highlight-sub">7</span> =</span>
+          <input type="text" inputmode="numeric" class="num-input" id="m2-step2-diff">
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+          <span class="step-badge">ขั้นที่ 3</span>
+          <span>นำผลลบจาก 10 มารวมกับหลักหน่วย:</span>
+          <input type="text" inputmode="numeric" class="num-input" id="m2-step3-val1">
+          <span>+</span>
+          <input type="text" inputmode="numeric" class="num-input" id="m2-step3-val2">
+          <span>=</span>
+          <input type="text" inputmode="numeric" class="num-input" id="m2-step3-ans">
+        </div>
+
+        <!-- Summary -->
+        <div class="step-card" style="background: #e0e7ff; border-color: #c7d2fe;">
+          <span class="step-badge" style="background: #059669;">สรุปสมการ</span>
+          <span id="m2-summary-left">16 - 7</span>
+          <span>=</span>
+          <input type="text" inputmode="numeric" class="num-input" id="m2-sum-p1">
+          <span>+</span>
+          <input type="text" inputmode="numeric" class="num-input" id="m2-sum-p2">
+          <span>=</span>
+          <input type="text" inputmode="numeric" class="num-input" id="m2-sum-ans">
+        </div>
+      </div>
+
+      <div class="feedback-banner" id="m2-feedback"></div>
+
+      <div class="action-row">
+        <button class="btn btn-check" onclick="checkMode2()"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        <button class="btn btn-next" onclick="randomMode2()"><i class="fa-solid fa-shuffle"></i> สุ่มโจทย์ใหม่</button>
+      </div>
+
+      <!-- ============ NEW: How these steps become a Number Bond ============ -->
+      <div class="m2-bond-panel">
+        <div class="m2-bond-heading">
+          <i class="fa-solid fa-circle-nodes"></i> ขั้นตอนเหล่านี้แปลงเป็น Number Bond ได้อย่างไร?
+        </div>
+
+        <!-- Step A: split the minuend into 10 and the "unit" -->
+        <div class="bond-box" style="margin: 0 auto;">
+          <div style="font-weight: 700; color: #475569; margin-bottom: 5px;">
+            ขั้นที่ 1: แยกตัวตั้ง <span id="m2-bond-whole-label" class="step-highlight">16</span> เป็นสอง "ส่วน"
+          </div>
+          <div class="m2-bond-diagram">
+            <svg class="bond-line-svg" viewBox="0 0 260 220">
+              <line x1="130" y1="47.5" x2="52.5" y2="172.5" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+              <line x1="130" y1="47.5" x2="207.5" y2="172.5" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <div class="bond-node node-whole" id="m2-bond-whole">16</div>
+            <div class="bond-node node-part1" id="m2-bond-part1">6</div>
+            <div class="bond-node node-part2" id="m2-bond-part2">10</div>
+          </div>
+        </div>
+
+        <!-- Step B: subtract the subtrahend from the "10" part -->
+        <div style="font-weight: 700; color: #475569; text-align:center; margin: 22px 0 8px 0;">
+          ขั้นที่ 2-3: นำตัวลบไปหักออกจากส่วนที่เป็น 10 แล้วนำผลที่ได้ไปรวมกับอีกส่วน
+        </div>
+        <div class="m2-arrow-row">
+          <div class="m2-dashed-tag">10 − <span id="m2-bond-sub" style="color:#dc2626;">7</span></div>
+          <i class="fa-solid fa-arrow-right" style="color:#94a3b8; font-size: 22px;"></i>
+          <div class="m2-static-node" id="m2-bond-diffresult" style="background:#dc2626;">?</div>
+        </div>
+
+        <div class="m2-echo-line">
+          <span id="m2-bond-unit-echo">6</span> + <span id="m2-bond-diff-echo">?</span> = <span id="m2-bond-final-echo" style="color:#4f46e5;">?</span>
+        </div>
+        <div style="text-align:center; font-size: 14px; color:#64748b; margin-top: 10px;">
+          <i class="fa-solid fa-circle-info"></i> กดปุ่ม "ตรวจคำตอบ" ด้านบนให้ถูกต้องก่อน แล้วผัง Number Bond นี้จะแสดงคำตอบให้ทันที
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODE 3: WORD PROBLEMS (โจทย์ปัญหา) -->
+    <!-- ========================================== -->
+    <div id="mode3" class="tab-page">
+      <div class="page-heading">
+        <div class="page-title">โจทย์ปัญหา: การบวกและการลบ</div>
+        <div class="page-subtitle">อ่านโจทย์ให้เข้าใจ แล้วเติมตัวเลขลงในประโยคสัญลักษณ์ พร้อมตอบคำถามให้ครบ</div>
+      </div>
+
+      <!-- Word Problem 1 -->
+      <div class="wp-card">
+        <div class="wp-text"><span class="wp-number-badge">1</span>มีกล้วยอยู่ 7 ลูก เป็นกล้วยที่ยังไม่สุก 3 ลูก มีกล้วยสุกกี่ลูก?</div>
+        <div class="wp-icons-row">🍌🍌🍌🍌🍌🍌🍌</div>
+        <div class="wp-eq-row">
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp1-a">
+          <span>−</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp1-b">
+          <span>=</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp1-c">
+        </div>
+        <div class="wp-sentence-row">
+          มีกล้วยสุก <input type="text" inputmode="numeric" class="num-input wp-in" id="wp1-ans" style="width:56px;height:44px;font-size:20px;"> ลูก
+        </div>
+        <div class="wp-feedback" id="wp1-feedback"></div>
+        <div class="action-row" style="margin-top:14px;">
+          <button class="btn btn-check" onclick="checkWordProblem(1, 7, 3, 4)"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        </div>
+      </div>
+
+      <!-- Word Problem 2 -->
+      <div class="wp-card">
+        <div class="wp-text"><span class="wp-number-badge">2</span>แซคมีถ้วย 9 ใบ เป็นถ้วยสีแดง 4 ใบ ที่เหลือเป็นถ้วยสีน้ำเงิน แซคมีถ้วยสีน้ำเงินกี่ใบ?</div>
+        <div class="wp-icons-row">🥤🥤🥤🥤🥤🥤🥤🥤🥤</div>
+        <div class="wp-eq-row">
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp2-a">
+          <span>−</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp2-b">
+          <span>=</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp2-c">
+        </div>
+        <div class="wp-sentence-row">
+          แซคมีถ้วยสีน้ำเงิน <input type="text" inputmode="numeric" class="num-input wp-in" id="wp2-ans" style="width:56px;height:44px;font-size:20px;"> ใบ
+        </div>
+        <div class="wp-feedback" id="wp2-feedback"></div>
+        <div class="action-row" style="margin-top:14px;">
+          <button class="btn btn-check" onclick="checkWordProblem(2, 9, 4, 5)"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        </div>
+      </div>
+
+      <!-- Word Problem 3 -->
+      <div class="wp-card">
+        <div class="wp-text"><span class="wp-number-badge">3</span>มีแมวอยู่ 14 ตัว กำลังนอนหลับอยู่ 6 ตัว มีแมวที่ไม่ได้นอนหลับกี่ตัว?</div>
+        <div class="wp-icons-row">🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱</div>
+        <div class="wp-eq-row">
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp3-a">
+          <span>−</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp3-b">
+          <span>=</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp3-c">
+        </div>
+        <div class="wp-sentence-row">
+          มีแมวที่ไม่ได้นอนหลับ <input type="text" inputmode="numeric" class="num-input wp-in" id="wp3-ans" style="width:56px;height:44px;font-size:20px;"> ตัว
+        </div>
+        <div class="wp-feedback" id="wp3-feedback"></div>
+        <div class="action-row" style="margin-top:14px;">
+          <button class="btn btn-check" onclick="checkWordProblem(3, 14, 6, 8)"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        </div>
+      </div>
+
+      <!-- Word Problem 4 -->
+      <div class="wp-card">
+        <div class="wp-text"><span class="wp-number-badge">4</span>ไรอันมีลูกแก้ว 7 เม็ด เฮเลนมีลูกแก้ว 13 เม็ด เฮเลนมีลูกแก้วมากกว่าไรอันกี่เม็ด?</div>
+        <div class="wp-icons-row">🔵🔵🔵🔵🔵🔵🔵🔵🔵🔵🔵🔵🔵</div>
+        <div class="wp-eq-row">
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp4-a">
+          <span>−</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp4-b">
+          <span>=</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp4-c">
+        </div>
+        <div class="wp-sentence-row">
+          เฮเลนมีลูกแก้วมากกว่าไรอัน <input type="text" inputmode="numeric" class="num-input wp-in" id="wp4-ans" style="width:56px;height:44px;font-size:20px;"> เม็ด
+        </div>
+        <div class="wp-feedback" id="wp4-feedback"></div>
+        <div class="action-row" style="margin-top:14px;">
+          <button class="btn btn-check" onclick="checkWordProblem(4, 13, 7, 6)"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        </div>
+      </div>
+
+      <!-- Word Problem 5 -->
+      <div class="wp-card">
+        <div class="wp-text"><span class="wp-number-badge">5</span>ในห้องเรียนมีเด็กชาย 17 คน และเด็กหญิง 9 คน มีเด็กชายมากกว่าเด็กหญิงกี่คน?</div>
+        <div class="wp-icons-row">👦👦👦👦👦👦👦👦👦👦👦👦👦👦👦👦👦 &nbsp; 👧👧👧👧👧👧👧👧👧</div>
+        <div class="wp-eq-row">
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp5-a">
+          <span>−</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp5-b">
+          <span>=</span>
+          <input type="text" inputmode="numeric" class="num-input wp-in" id="wp5-c">
+        </div>
+        <div class="wp-sentence-row">
+          มีเด็กชายมากกว่าเด็กหญิง <input type="text" inputmode="numeric" class="num-input wp-in" id="wp5-ans" style="width:56px;height:44px;font-size:20px;"> คน
+        </div>
+        <div class="wp-feedback" id="wp5-feedback"></div>
+        <div class="action-row" style="margin-top:14px;">
+          <button class="btn btn-check" onclick="checkWordProblem(5, 17, 9, 8)"><i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Floating Scratchpad Controls -->
+  <div class="scratchpad-bar">
+    <button class="scratchpad-toggle" id="scratch-btn" onclick="toggleScratchpad()">
+      <i class="fa-solid fa-pen-to-square"></i> <span id="scratch-status">เปิดกระดานทด</span>
+    </button>
+    <div class="color-btn selected" style="background: #2563eb;" onclick="setPenColor('#2563eb', this)"></div>
+    <div class="color-btn" style="background: #dc2626;" onclick="setPenColor('#dc2626', this)"></div>
+    <div class="color-btn" style="background: #059669;" onclick="setPenColor('#059669', this)"></div>
+    <button class="clear-btn" title="ลบกระดานทด" onclick="clearScratchpad()">
+      <i class="fa-solid fa-trash-can"></i>
+    </button>
+  </div>
+
+  <script>
+    // Audio Context for sound effects
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(180, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      }
+    }
+
+    // Tab Switching
+    function switchMode(modeNum) {
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === modeNum - 1);
+      });
+      document.querySelectorAll('.tab-page').forEach((page, idx) => {
+        page.classList.toggle('active', idx === modeNum - 1);
+      });
+    }
+
+    // ==========================================
+    // MODE 1 LOGIC (3 representations: picture / ten frame / number bond)
+    // ==========================================
+    let currentM1 = { p1: 8, p2: 5, whole: 13 };
+
+    // Build ten-frame HTML (splits into a 10-frame + remainder frame if > 10)
+    function buildTenFrame(n, color) {
+      const frames = n > 10 ? [10, n - 10] : [n];
+      let html = '<div class="tenframe-wrap">';
+      frames.forEach(count => {
+        html += '<div class="tenframe-grid">';
+        for (let i = 0; i < 10; i++) {
+          html += `<div class="tenframe-cell">${i < count ? `<div class="tenframe-dot" style="background:${color}"></div>` : ''}</div>`;
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function switchMode1Sub(subNum) {
+      document.querySelectorAll('.sub-nav-tabs .sub-tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === subNum - 1);
+      });
+      document.querySelectorAll('#mode1 .sub-tab-page').forEach((page, idx) => {
+        page.classList.toggle('active', idx === subNum - 1);
+      });
+    }
+
+    function setMode1Problem(p1, p2, whole) {
+      currentM1 = { p1, p2, whole };
+
+      // --- Sub 1: Picture representation ---
+      document.getElementById('m1-pic-p1-num').textContent = p1;
+      document.getElementById('m1-pic-p2-num').textContent = p2;
+      document.getElementById('m1-pic-whole-num').textContent = whole;
+      document.getElementById('m1-pic-part1').innerHTML = '🐑'.repeat(p1);
+      document.getElementById('m1-pic-part2').innerHTML = '🐐'.repeat(p2);
+
+      // --- Sub 2: Ten frame representation ---
+      document.getElementById('m1-tf-p1-num').textContent = p1;
+      document.getElementById('m1-tf-p2-num').textContent = p2;
+      document.getElementById('m1-tf-whole-num').textContent = whole;
+      document.getElementById('m1-tf-part1').innerHTML = buildTenFrame(p1, '#0ea5e9');
+      document.getElementById('m1-tf-part2').innerHTML = buildTenFrame(p2, '#f59e0b');
+      document.getElementById('m1-tf-whole').innerHTML = buildTenFrame(whole, '#4f46e5');
+
+      // --- Sub 3: Number bond representation ---
+      document.getElementById('m1-whole').textContent = whole;
+      document.getElementById('m1-part1').textContent = p1;
+      document.getElementById('m1-part2').textContent = p2;
+
+      // Clear all inputs across all three sub-tabs
+      document.querySelectorAll('.m1-in, .m1p-in, .m1t-in').forEach(input => {
+        input.value = '';
+        input.classList.remove('correct', 'incorrect');
+      });
+
+      ['m1-feedback', 'm1p-feedback', 'm1t-feedback'].forEach(id => {
+        const fb = document.getElementById(id);
+        fb.className = 'feedback-banner';
+        fb.textContent = '';
+      });
+    }
+
+    function randomMode1() {
+      const p1 = Math.floor(Math.random() * 8) + 2;
+      const p2 = Math.floor(Math.random() * 8) + 2;
+      setMode1Problem(p1, p2, p1 + p2);
+    }
+
+    // prefix: '' for number bond (m1-...), 'p' for picture (m1p-...), 't' for ten frame (m1t-...)
+    function checkMode1(prefix) {
+      const { p1, p2, whole } = currentM1;
+      const inputClass = `m1${prefix}-in`;
+      const feedbackId = `m1${prefix}-feedback`;
+
+      // Expected equations:
+      // Row 1: p1 + p2 = whole
+      // Row 2: p2 + p1 = whole
+      // Row 3: whole - p1 = p2
+      // Row 4: whole - p2 = p1
+      const checks = [
+        { id1: `m1${prefix}-e1-1`, id2: `m1${prefix}-e1-2`, id3: `m1${prefix}-e1-3`, val1: p1, val2: p2, val3: whole },
+        { id1: `m1${prefix}-e2-1`, id2: `m1${prefix}-e2-2`, id3: `m1${prefix}-e2-3`, val1: p2, val2: p1, val3: whole },
+        { id1: `m1${prefix}-e3-1`, id2: `m1${prefix}-e3-2`, id3: `m1${prefix}-e3-3`, val1: whole, val2: p1, val3: p2 },
+        { id1: `m1${prefix}-e4-1`, id2: `m1${prefix}-e4-2`, id3: `m1${prefix}-e4-3`, val1: whole, val2: p2, val3: p1 }
+      ];
+
+      let allCorrect = true;
+
+      checks.forEach(item => {
+        const i1 = document.getElementById(item.id1);
+        const i2 = document.getElementById(item.id2);
+        const i3 = document.getElementById(item.id3);
+
+        const v1 = parseInt(i1.value.trim());
+        const v2 = parseInt(i2.value.trim());
+        const v3 = parseInt(i3.value.trim());
+
+        if (v1 === item.val1) { i1.className = `num-input ${inputClass} correct`; } else { i1.className = `num-input ${inputClass} incorrect`; allCorrect = false; }
+        if (v2 === item.val2) { i2.className = `num-input ${inputClass} correct`; } else { i2.className = `num-input ${inputClass} incorrect`; allCorrect = false; }
+        if (v3 === item.val3) { i3.className = `num-input ${inputClass} correct`; } else { i3.className = `num-input ${inputClass} incorrect`; allCorrect = false; }
+      });
+
+      const fb = document.getElementById(feedbackId);
+      if (allCorrect) {
+        fb.className = 'feedback-banner show-correct';
+        fb.innerHTML = '<i class="fa-solid fa-circle-check"></i> ถูกต้องเก่งมาก! สมบูรณ์ทุกสมการ';
+        playSound('correct');
+      } else {
+        fb.className = 'feedback-banner show-incorrect';
+        fb.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> ยังมีช่องที่ยังไม่ถูกต้อง ลองตรวจสอบตัวเลขอีกครั้งครับ';
+        playSound('incorrect');
+      }
+    }
+
+    // ==========================================
+    // MODE 2 LOGIC (Decompose Subtraction)
+    // ==========================================
+    let currentM2 = { minuend: 16, subtrahend: 7, unit: 6 };
+
+    function setMode2Problem(minuend, subtrahend) {
+      const unit = minuend - 10;
+      currentM2 = { minuend, subtrahend, unit };
+
+      document.getElementById('m2-display-prob').textContent = `${minuend} - ${subtrahend}`;
+      document.getElementById('m2-minuend-txt').textContent = minuend;
+      document.getElementById('m2-subtrahend-txt').textContent = subtrahend;
+      document.getElementById('m2-summary-left').textContent = `${minuend} - ${subtrahend}`;
+
+      // --- Sync the "Number Bond" explanation panel ---
+      document.getElementById('m2-bond-whole-label').textContent = minuend;
+      document.getElementById('m2-bond-whole').textContent = minuend;
+      document.getElementById('m2-bond-part1').textContent = unit;
+      document.getElementById('m2-bond-part2').textContent = 10;
+      document.getElementById('m2-bond-sub').textContent = subtrahend;
+      const diffNode = document.getElementById('m2-bond-diffresult');
+      diffNode.textContent = '?';
+      diffNode.style.background = '#dc2626';
+      document.getElementById('m2-bond-unit-echo').textContent = unit;
+      document.getElementById('m2-bond-diff-echo').textContent = '?';
+      document.getElementById('m2-bond-final-echo').textContent = '?';
+
+      // Reset input fields
+      const inputIds = [
+        'm2-step1-unit', 'm2-step2-diff', 'm2-step3-val1', 'm2-step3-val2', 
+        'm2-step3-ans', 'm2-sum-p1', 'm2-sum-p2', 'm2-sum-ans'
+      ];
+
+      inputIds.forEach(id => {
+        const el = document.getElementById(id);
+        el.value = '';
+        el.className = 'num-input';
+      });
+
+      const fb = document.getElementById('m2-feedback');
+      fb.className = 'feedback-banner';
+      fb.textContent = '';
+    }
+
+    function randomMode2() {
+      // Pick minuend between 11 and 18, subtrahend between (minuend - 9) and 9
+      const unit = Math.floor(Math.random() * 8) + 1; // 1 to 8
+      const minuend = 10 + unit;
+      const subtrahend = Math.floor(Math.random() * (9 - (minuend - 9) + 1)) + (minuend - 9);
+      setMode2Problem(minuend, subtrahend);
+    }
+
+    function checkMode2() {
+      const { minuend, subtrahend, unit } = currentM2;
+      const diff10 = 10 - subtrahend; // 10 - subtrahend
+      const finalAns = minuend - subtrahend; // final result
+
+      const answers = {
+        'm2-step1-unit': unit,
+        'm2-step2-diff': diff10,
+        'm2-step3-val1': diff10,
+        'm2-step3-val2': unit,
+        'm2-step3-ans': finalAns,
+        'm2-sum-p1': diff10,
+        'm2-sum-p2': unit,
+        'm2-sum-ans': finalAns
+      };
+
+      let allCorrect = true;
+
+      for (const [id, targetVal] of Object.entries(answers)) {
+        const el = document.getElementById(id);
+        const val = parseInt(el.value.trim());
+
+        if (val === targetVal) {
+          el.className = 'num-input correct';
+        } else {
+          el.className = 'num-input incorrect';
+          allCorrect = false;
+        }
+      }
+
+      const fb = document.getElementById('m2-feedback');
+      if (allCorrect) {
+        fb.className = 'feedback-banner show-correct';
+        fb.innerHTML = '<i class="fa-solid fa-circle-check"></i> ยอดเยี่ยมมาก! ทำตามขั้นตอนได้อย่างถูกต้องเรียบร้อย';
+        playSound('correct');
+
+        // Reveal the answer inside the "Number Bond" explanation panel
+        const diffNode = document.getElementById('m2-bond-diffresult');
+        diffNode.textContent = diff10;
+        diffNode.style.background = '#10b981';
+        document.getElementById('m2-bond-diff-echo').textContent = diff10;
+        document.getElementById('m2-bond-final-echo').textContent = finalAns;
+      } else {
+        fb.className = 'feedback-banner show-incorrect';
+        fb.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> มีบางช่องยังไม่ถูกต้อง ลองทบทวนขั้นตอนแล้วลองใหม่นะครับ';
+        playSound('incorrect');
+      }
+    }
+
+    // ==========================================
+    // MODE 3 LOGIC (Word Problems)
+    // ==========================================
+    function checkWordProblem(idx, a, b, answer) {
+      const ids = [`wp${idx}-a`, `wp${idx}-b`, `wp${idx}-c`, `wp${idx}-ans`];
+      const targets = [a, b, answer, answer];
+      let allCorrect = true;
+
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        const val = parseInt(el.value.trim());
+        if (val === targets[i]) {
+          el.className = 'num-input wp-in correct';
+        } else {
+          el.className = 'num-input wp-in incorrect';
+          allCorrect = false;
+        }
+      });
+
+      const fb = document.getElementById(`wp${idx}-feedback`);
+      if (allCorrect) {
+        fb.className = 'wp-feedback show-correct';
+        fb.innerHTML = '<i class="fa-solid fa-circle-check"></i> ถูกต้องเก่งมาก!';
+        playSound('correct');
+      } else {
+        fb.className = 'wp-feedback show-incorrect';
+        fb.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> ยังไม่ถูกต้อง ลองอ่านโจทย์อีกครั้งนะครับ';
+        playSound('incorrect');
+      }
+    }
+
+    // ==========================================
+    // DRAWING CANVAS (SCRATCHPAD) OVERLAY
+    // ==========================================
+    const canvas = document.getElementById('drawing-canvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let scratchpadActive = false;
+    let currentColor = '#2563eb';
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function toggleScratchpad() {
+      scratchpadActive = !scratchpadActive;
+      const btn = document.getElementById('scratch-btn');
+      const statusText = document.getElementById('scratch-status');
+
+      if (scratchpadActive) {
+        canvas.style.pointerEvents = 'auto';
+        btn.classList.add('active');
+        statusText.textContent = 'ปิดกระดานทด';
+      } else {
+        canvas.style.pointerEvents = 'none';
+        btn.classList.remove('active');
+        statusText.textContent = 'เปิดกระดานทด';
+      }
+    }
+
+    function setPenColor(color, element) {
+      currentColor = color;
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    function clearScratchpad() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function startDraw(e) {
+      if (!scratchpadActive) return;
+      isDrawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+      if (!isDrawing || !scratchpadActive) return;
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.strokeStyle = currentColor;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    function stopDraw() {
+      isDrawing = false;
+    }
+
+    function getPos(e) {
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDraw);
+    canvas.addEventListener('mouseleave', stopDraw);
+
+    canvas.addEventListener('touchstart', startDraw);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', stopDraw);
+
+    // Initial load
+    setMode1Problem(8, 5, 13);
+    setMode2Problem(16, 7);
+  </script>
+</body>
+</html>
